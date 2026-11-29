@@ -42,14 +42,14 @@ class Staff(BaseModel):
     role_id = Column(Integer, ForeignKey('role.id'), nullable=False)
 
 class Role(BaseModel):
-    name = Column(String(50), nullable=False)
+    name = Column(String(50), nullable=False, unique=True)
     staffs = relationship("Staff", backref='role', lazy=True)
 
     def __str__(self):
         return self.name
 
 class Category(BaseModel):
-    name = Column(String(20), nullable=False)
+    name = Column(String(20), nullable=False, unique=True)
     dishes = relationship("Dish", backref='category', lazy=True)
 
     def __str__(self):

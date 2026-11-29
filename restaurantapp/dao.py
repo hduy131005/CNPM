@@ -19,4 +19,4 @@ def get_user_byId(user_id):
 
 # if __name__== "__main__":
 #     with app.app_context():
-#         print(add_user(name="ABC", username="Abc", password="123"))
+#         print(add_user(name="admin", username="admin", password="123"))

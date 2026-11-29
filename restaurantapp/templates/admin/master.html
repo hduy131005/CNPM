@@ -1,0 +1,28 @@
+{% extends 'admin/base.html' %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block page_body %}
+    <div class="admin-layout">
+        <aside class="side">
+            <div class="brand">
+                <b>RESTAURANT</b>
+                <span>ADMIN MANAGEMENT</span>
+            </div>
+            <nav class="nav" aria-label="Điều hướng">
+                {% for item in admin_view.admin.menu() %}
+                <a href="{{ item.get_url() }}" {% if request.path == item.get_url() %}class="active"{% endif %}>{{ item.name }}</a>
+                {% endfor %}
+            </nav>
+        </aside>
+
+        <main class="admin-content">
+            {% block body %}
+            {% endblock %}
+        </main>
+
+    </div>
+{% endblock %}

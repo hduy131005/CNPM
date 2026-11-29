@@ -9,7 +9,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = True
 
 db = SQLAlchemy(app=app)
 
-login = LoginManager(app)
-login.init_app(app)
+login_manager = LoginManager(app)
+login_manager.init_app(app)
 
-login.login_view = "login"
+login_manager.login_view = "login"

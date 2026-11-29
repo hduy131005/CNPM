@@ -1,0 +1,67 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+    <h2 class="table-name">{{ admin_view.name }}</h2>
+
+    <div class="head">
+        <h1 class="list-title">List ({{ count }})</h1>
+        {% if admin_view.can_create %}
+            <a class="add-new" href="{{ get_url('.create_view', url=return_url) }}">+ Add new</a>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        {% if data %}
+            <table class="data">
+                <thead>
+                <tr>
+                    {% for c, name in list_columns %}
+                        <th>
+                            {% if admin_view.is_sortable(c) %}
+                                <a class="column-name" href="{{ sort_url(loop.index0, invert=(sort_column == loop.index0 and not sort_desc)) }}">{{ name }}</a>
+                            {% else %}{{ name }}{% endif %}
+                        </th>
+                    {% endfor %}
+                    <th class="act"></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in data %}
+                    <tr>
+                        {% for c, name in list_columns %}
+                            <td>{{ get_value(row, c) }}</td>
+                        {% endfor %}
+                        <td class="act">
+                            {% if admin_view.can_edit %}
+                                <a class="btn" href="{{ get_url('.edit_view', id=get_pk_value(row), url=return_url) }}">Sửa</a>
+                            {% endif %}
+                            {% if admin_view.can_delete %}
+                                <form class="inline" method="POST" action="{{ get_url('.delete_view') }}"
+                                      onsubmit="return confirm('Bạn chắc chắn muốn xóa?');">
+                                    {{ delete_form.id(value=get_pk_value(row)) }}
+                                    {{ delete_form.url(value=return_url) }}
+                                    {% if delete_form.csrf_token %}{{ delete_form.csrf_token }}{% endif %}
+                                    <button type="submit" class="btn">Xóa</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            {% if num_pages and num_pages > 1 %}
+                <div class="pager">
+                    {% if page > 0 %}<a href="{{ pager_url(page - 1) }}">&laquo;</a>{% endif %}
+                    {% for p in range(num_pages) %}
+                        {% if p == page %}<span class="current">{{ p + 1 }}</span>
+                        {% else %}<a href="{{ pager_url(p) }}">{{ p + 1 }}</a>{% endif %}
+                    {% endfor %}
+                    {% if page < num_pages - 1 %}<a href="{{ pager_url(page + 1) }}">&raquo;</a>{% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty">Chưa có dữ liệu. Bấm “+ Add new” để thêm bản ghi đầu tiên.</div>
+        {% endif %}
+    </div>
+{% endblock %}

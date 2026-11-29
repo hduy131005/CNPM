@@ -1,0 +1,33 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+  {% set is_edit = request.endpoint.endswith('edit_view') %}
+
+  <h2 class="table-name">{{ admin_view.name }}</h2>
+
+  <div class="head">
+    <h1 class="list-title">{{ 'Edit' if is_edit else 'Add new' }}</h1>
+  </div>
+
+  <div class="box">
+    <form method="POST" enctype="multipart/form-data" class="form">
+      {{ form.hidden_tag() if form.hidden_tag else '' }}
+
+      {% for f in form if f.widget.input_type != 'hidden' %}
+        <div class="field {{ 'field-check' if f.widget.input_type == 'checkbox' }}">
+          {{ f.label }}
+          {{ f() }}
+          {% for e in f.errors %}<div class="error">{{ e }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="form-actions">
+        <button type="submit" class="btn">Lưu</button>
+        {% if is_edit %}
+          <button type="submit" name="_continue_editing" value="1" class="btn">Lưu và tiếp tục</button>
+        {% endif %}
+        <a class="btn" href="{{ return_url }}">Hủy</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
