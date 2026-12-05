@@ -13,34 +13,42 @@
 
 <main class="page">
 
-    <!-- =====================================
-         DANH MỤC MÓN ĂN
-    ====================================== -->
+    <!-- DANH MỤC MÓN ĂN -->
     <nav class="categories"
          id="categories"
          aria-label="Danh mục">
+
+        <button type="button"
+                class="pill active"
+                data-category="all">
+            Tất cả
+        </button>
+
+        {% for category in categories %}
+        <button type="button"
+                class="pill"
+                data-category="{{ category.name }}">
+            {{ category.name }}
+        </button>
+        {% endfor %}
+
     </nav>
 
 
-    <!-- =====================================
-         TÌM KIẾM MÓN ĂN
-    ====================================== -->
+    <!-- TÌM KIẾM -->
     <input
-            class="search"
-            id="search"
-            type="search"
-            placeholder="Tìm món..."
-            aria-label="Tìm món"
+        class="search"
+        id="search"
+        type="search"
+        placeholder="Tìm món..."
+        aria-label="Tìm món"
     >
 
 
-    <!-- =====================================
-         PHÂN TRANG
-    ====================================== -->
+    <!-- PHÂN TRANG -->
     <div class="pager">
 
-        <button
-                type="button"
+        <button type="button"
                 class="arrow"
                 id="prevBtn"
                 aria-label="Trang trước">
@@ -51,16 +59,12 @@
                  stroke-width="2"
                  stroke-linecap="round"
                  stroke-linejoin="round">
-
                 <path d="M15 5l-7 7 7 7"/>
-
             </svg>
 
         </button>
 
-
-        <button
-                type="button"
+        <button type="button"
                 class="arrow"
                 id="nextBtn"
                 aria-label="Trang sau">
@@ -71,9 +75,7 @@
                  stroke-width="2"
                  stroke-linecap="round"
                  stroke-linejoin="round">
-
                 <path d="M9 5l7 7-7 7"/>
-
             </svg>
 
         </button>
@@ -81,148 +83,155 @@
     </div>
 
 
-    <!-- =====================================
-         DANH SÁCH MÓN ĂN
-    ====================================== -->
-    <section
-            class="menu"
-            id="menu"
-            aria-live="polite">
+    <!-- DANH SÁCH MÓN ĂN -->
+    <section class="menu"
+             id="menu"
+             aria-live="polite">
+
+        {% for dish in dishes %}
+
+        <article class="card"
+                 data-id="{{ dish.id }}"
+                 data-name="{{ dish.name|lower }}"
+                 data-price="{{ dish.price }}"
+                 data-image="{{ dish.image_url or '' }}"
+                 data-category="{% for category in categories %}{% if category.id == dish.category_id %}{{ category.name }}{% endif %}{% endfor %}"
+                 role="button"
+                 tabindex="0"
+                 aria-pressed="false">
+
+            <!-- HÌNH ẢNH -->
+            <div class="thumb"></div>
+
+            <!-- THÔNG TIN MÓN -->
+            <div class="info-box">
+
+                <p class="name" title="{{ dish.name }}">
+                    {{ dish.name }}
+                </p>
+
+                <p class="price">
+                    {{ "{:,.0f}".format(dish.price) }}đ
+                </p>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <p class="empty">
+            Chưa có món ăn nào.
+        </p>
+
+        {% endfor %}
+
     </section>
 
 
-    <!-- =====================================
-         THANH ĐƠN HÀNG
-    ====================================== -->
+    <!-- THANH ĐƠN HÀNG -->
     <footer class="order-bar">
 
-        <div
-                class="summary"
-                id="summary">
-        </div>
+        <div class="summary" id="summary"></div>
 
-        <button
-                type="button"
+        <button type="button"
                 class="order-btn"
-                id="orderBtn">
-
+                id="orderBtn"
+                disabled>
             Đặt đơn
-
         </button>
 
     </footer>
 
 
-    <!-- =====================================
-         GIAO DIỆN CHI TIẾT MÓN ĂN
-    ====================================== -->
-    <section
-            class="detail-view"
-            id="detailView"
-            hidden
-            aria-label="Chi tiết món ăn">
+    <!-- CHI TIẾT MÓN ĂN -->
+    <section class="detail-view"
+             id="detailView"
+             hidden
+             aria-label="Chi tiết món ăn">
 
         <!-- NÚT QUAY LẠI -->
-        <button
-                type="button"
+        <button type="button"
                 class="back-btn"
                 id="backBtn"
                 aria-label="Quay lại menu"
                 title="Quay lại menu">
 
-            <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
 
                 <path d="M19 12H5"/>
                 <path d="M12 19L5 12L12 5"/>
 
             </svg>
+
         </button>
 
 
-        <!-- KHUNG CHI TIẾT -->
         <div class="detail-container">
 
-            <!-- HÌNH ẢNH MÓN ĂN -->
+            <!-- HÌNH ẢNH -->
             <div class="detail-image">
 
-                <img
-                        id="detailImage"
-                        src=""
-                        alt="Hình ảnh món ăn"
-                >
+                <img id="detailImage"
+                     src=""
+                     alt="Hình ảnh món ăn">
 
             </div>
 
 
-            <!-- THÔNG TIN MÓN ĂN -->
+            <!-- THÔNG TIN -->
             <div class="detail-content">
 
-                <!-- TÊN VÀ GIÁ -->
                 <div class="detail-info">
 
                     <h1 id="detailName"></h1>
 
-                    <p
-                            class="detail-price"
-                            id="detailPrice">
+                    <p class="detail-price"
+                       id="detailPrice">
                     </p>
 
                 </div>
 
 
-                <!-- ĐIỀU CHỈNH SỐ LƯỢNG -->
+                <!-- SỐ LƯỢNG -->
                 <div class="quantity-control">
 
-                    <button
-                            type="button"
+                    <button type="button"
                             class="quantity-btn"
                             id="decreaseBtn"
                             aria-label="Giảm số lượng">
-
                         −
-
                     </button>
-
 
                     <span id="quantityValue">1</span>
 
-
-                    <button
-                            type="button"
+                    <button type="button"
                             class="quantity-btn"
                             id="increaseBtn"
                             aria-label="Tăng số lượng">
-
                         +
-
                     </button>
 
                 </div>
 
 
-                <!-- GHI CHÚ MÓN ĂN -->
-                <textarea
-                        id="dishNote"
-                        class="dish-note"
-                        placeholder="Ghi chú món ăn"
-                        aria-label="Ghi chú món ăn">
-                </textarea>
+                <!-- GHI CHÚ -->
+                <textarea id="dishNote"
+                          class="dish-note"
+                          placeholder="Ghi chú món ăn"
+                          aria-label="Ghi chú món ăn"></textarea>
 
 
-                <!-- NÚT ĐẶT MÓN -->
-                <button
-                        type="button"
+                <!-- ĐẶT MÓN -->
+                <button type="button"
                         class="detail-order-btn"
                         id="detailOrderBtn">
-
                     Đặt món
-
                 </button>
 
             </div>
@@ -233,10 +242,6 @@
 
 </main>
 
-
-<!-- =====================================
-     JAVASCRIPT MENU
-====================================== -->
 <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
 
 {% endblock %}

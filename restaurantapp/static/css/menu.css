@@ -37,12 +37,12 @@
     align-items: center;
     flex-wrap: wrap;
 
+    flex-shrink: 0;
+
     gap: 8px;
 
     margin-bottom: 14px;
 }
-
-/* Category button */
 
 .pill {
     flex-shrink: 0;
@@ -184,6 +184,7 @@
 
     flex: 1;
     min-height: 0;
+    min-width: 0;
 
     display: grid;
 
@@ -233,6 +234,12 @@
     transition:
         box-shadow 0.2s,
         transform 0.2s;
+}
+
+/* Ẩn card khi lọc hoặc phân trang */
+
+.card[hidden] {
+    display: none !important;
 }
 
 
@@ -303,6 +310,7 @@
 .thumb {
     flex: 1;
     min-height: 0;
+    min-width: 0;
 
     background:
         var(--menu-soft) center / cover no-repeat;
@@ -317,6 +325,8 @@
 
 .info-box {
     flex-shrink: 0;
+
+    min-width: 0;
 
     padding: 8px 12px 10px;
 
@@ -358,6 +368,8 @@
     top: 8px;
     right: 8px;
 
+    z-index: 2;
+
     display: flex;
     justify-content: center;
     align-items: center;
@@ -386,6 +398,8 @@
     grid-row: 1 / -1;
 
     align-self: center;
+
+    margin: 0;
 
     color: var(--muted);
 
@@ -512,9 +526,8 @@
 }
 
 .detail-view[hidden] {
-    display: none;
+    display: none !important;
 }
-
 
 
 /* =====================================
@@ -524,8 +537,8 @@
 .back-btn {
     width: 50px;
     height: 50px;
-    min-width: 80px;
-    min-height: 80px;
+    min-width: 50px;
+    min-height: 50px;
 
     display: flex;
     align-items: center;
@@ -546,7 +559,6 @@
     transition: all 0.25s ease;
 }
 
-/* ICON */
 .back-btn svg {
     width: 20px;
     height: 20px;
@@ -556,7 +568,6 @@
     transition: transform 0.25s ease;
 }
 
-/* HOVER */
 .back-btn:hover {
     background: var(--ink);
     color: #fff;
@@ -566,21 +577,19 @@
     box-shadow: 0 4px 12px rgba(59, 42, 28, 0.15);
 }
 
-/* ARROW ANIMATION */
 .back-btn:hover svg {
     transform: translateX(-2px);
 }
 
-/* ACTIVE */
 .back-btn:active {
     transform: scale(0.93);
 }
 
-/* FOCUS */
 .back-btn:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
 }
+
 
 /* =====================================
    DETAIL CONTAINER
@@ -589,6 +598,7 @@
 .detail-container {
     flex: 1;
     min-height: 0;
+    min-width: 0;
 
     margin-top: 14px;
 
@@ -830,8 +840,6 @@
 @media (max-width: 1100px) {
 
     .menu {
-        --cols: 4;
-
         gap: 14px;
         padding: 14px;
     }
@@ -851,8 +859,6 @@
 @media (max-width: 860px) {
 
     .menu {
-        --cols: 3;
-
         gap: 12px;
         padding: 12px;
     }
@@ -894,8 +900,6 @@
     }
 
     .menu {
-        --cols: 2;
-
         gap: 10px;
         padding: 10px;
     }
@@ -944,14 +948,16 @@
     }
 
     .back-btn {
-        width: 38px;
-        height: 38px;
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        min-height: 42px;
     }
 
     .detail-container {
         margin-top: 10px;
 
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 35%) minmax(0, 65%);
 
         border-radius: 12px;

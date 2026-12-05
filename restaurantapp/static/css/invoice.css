@@ -1,98 +1,71 @@
-/* =====================================
-   INVOICE PAGE
-===================================== */
 
-:root {
-    --invoice-mono: "IBM Plex Mono",
-                     "Courier New",
-                     ui-monospace,
-                     monospace;
-}
-
-/* GOOGLE FONT */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&subset=vietnamese&display=swap');
 
+:root {
+    --invoice-mono: "IBM Plex Mono", "Courier New", monospace;
+    --invoice-ink: #171717;
+    --invoice-muted: #777;
+    --invoice-accent: #98733b;
+    --invoice-bg: #f5f1e9;
+}
 
-/* =====================================
-   MAIN LAYOUT
-===================================== */
-
+/* MAIN */
 .invoice-stage {
     width: 100%;
-    min-height: 100vh;
-
+    min-height: calc(100dvh - 70px);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    gap: 16px;
-    padding: 28px 12px 40px;
-
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 12px;
+    background: var(--invoice-bg);
     font-family: var(--invoice-mono);
+    overflow: visible;
 }
 
 .invoice-scroll {
-    max-width: 100%;
-    overflow-x: auto;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 30px;
+    overflow: visible;
 }
 
-
-/* =====================================
-   INVOICE PAPER
-===================================== */
+/* RECEIPT */
 
 .invoice-paper {
     width: 80mm;
+    max-width: 100%;
+    flex-shrink: 0;
     padding: 7mm 5mm 6mm;
-
     background: #fff;
     color: #000;
-
-    font-family: var(--invoice-mono);
     font-size: 11px;
-    line-height: 1.4;
-
-    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.22);
+    line-height: 1.5;
+    box-shadow: 0 4px 22px rgba(0,0,0,.12);
 }
-
-
-/* =====================================
-   RESTAURANT INFORMATION
-===================================== */
 
 .invoice-shop {
     text-align: center;
-
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-}
-
-.invoice-address {
-    text-align: center;
-    font-size: 10px;
-    margin-top: 3px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .invoice-title {
     text-align: center;
-
     font-size: 19px;
-    font-weight: 500;
+    font-weight: 700;
     letter-spacing: 4px;
-
-    margin: 14px 0 9px;
+    margin: 13px 0 9px;
 }
-
-
-/* =====================================
-   DIVIDER
-===================================== */
 
 .invoice-paper hr {
     border: 0;
     border-top: 1px solid #000;
-    margin: 7px 0;
+    margin: 8px 0;
 }
 
 .invoice-paper .invoice-dash {
@@ -100,92 +73,99 @@
     margin-top: 12px;
 }
 
-
-/* =====================================
-   INVOICE META
-===================================== */
+/* META */
 
 .invoice-meta {
     display: grid;
     grid-template-columns: 1fr 1fr;
-
-    gap: 3px 8px;
-
-    font-size: 10px;
-    padding: 2px 0;
+    gap: 5px 8px;
+    font-size: 9.5px;
 }
 
 .invoice-meta b {
     font-weight: 700;
 }
 
-
-/* =====================================
-   FOOD TABLE
-===================================== */
+/* FOOD TABLE */
 
 .invoice-menu {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .invoice-menu th,
 .invoice-menu td {
-    border: 0;
-    padding: 4px 0;
+    padding: 5px 0;
     vertical-align: top;
 }
 
-/* TÊN MÓN */
 .invoice-menu .col-name {
     width: 52%;
     text-align: left;
-    padding-right: 6px;
     overflow-wrap: anywhere;
+    padding-right: 5px;
 }
 
-/* SỐ LƯỢNG */
 .invoice-menu .col-qty {
     width: 12%;
     text-align: right;
     padding-right: 8px;
 }
 
-/* THÀNH TIỀN */
 .invoice-menu .col-price {
     width: 36%;
     text-align: right;
     white-space: nowrap;
 }
 
-/* =====================================
-   TOTAL
-===================================== */
+/* TOTAL */
 
 .invoice-summary {
+    width: 75%;
     margin-left: auto;
-    width: 72%;
-
-    margin-top: 6px;
+    font-size: 10px;
 }
 
-.invoice-summary div {
+.invoice-summary > div {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
 }
 
 .invoice-summary .invoice-total {
-    font-weight: 700;
     font-size: 13px;
-    margin-top: 2px;
+    font-weight: 700;
+    margin-top: 5px;
 }
 
+/* COMPLAINT & SUPPORT */
+.invoice-note {
+    margin-top: 12px;
+    border: 1px solid #000;
+    padding: 7px 8px;
+    text-align: center;
+    font-size: 9.5px;
+    line-height: 1.5;
+    position: relative;
+}
 
-/* =====================================
-   THANK YOU
-===================================== */
+.invoice-note .note-title {
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 9.5px;
+    margin-bottom: 2px;
+}
+
+.invoice-note .note-email {
+    display: inline-block;
+    margin-top: 3px;
+    font-weight: 700;
+    border-bottom: 1px solid #000;
+}
+
+/* THANKS */
 
 .invoice-thanks {
     text-align: center;
@@ -195,133 +175,191 @@
 .invoice-ornament {
     display: flex;
     align-items: center;
-    justify-content: center;
-
     gap: 8px;
-
-    font-size: 10px;
-    letter-spacing: 2px;
+    justify-content: center;
 }
 
 .invoice-ornament::before,
 .invoice-ornament::after {
     content: "";
-
     flex: 1;
     border-top: 1px solid #000;
 }
 
 .thanks-title {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 1px;
-
     margin: 8px 0 2px;
 }
 
 .thanks-subtitle {
-    font-size: 10.5px;
-}
-
-
-/* =====================================
-   SUPPORT NOTE
-===================================== */
-
-.invoice-note {
-    margin-top: 12px;
-
-    border: 1px solid #000;
-    padding: 7px 8px;
-
-    text-align: center;
-
-    font-size: 9.5px;
-    line-height: 1.5;
-
-    position: relative;
-}
-
-.invoice-note .note-title {
-    font-weight: 700;
-    letter-spacing: 1px;
-    font-size: 9.5px;
-
-    margin-bottom: 2px;
-}
-
-.invoice-note .note-email {
-    display: inline-block;
-
-    margin-top: 3px;
-
-    font-weight: 700;
-    border-bottom: 1px solid #000;
-}
-
-
-/* =====================================
-   BARCODE
-===================================== */
-
-.invoice-barcode {
-    display: block;
-    margin: 12px auto 0;
-}
-
-.invoice-code {
-    text-align: center;
-
     font-size: 9px;
-    letter-spacing: 3px;
-
-    margin-top: 2px;
 }
 
+/* PAYMENT PANEL */
 
-/* =====================================
-   BUTTONS
-===================================== */
+.payment-panel {
+    width: 100%;
+    max-width: 420px;
+    flex-shrink: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5dccd;
+    border-radius: 8px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+}
 
-.invoice-buttons {
+.payment-panel h3 {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin: 0 0 18px;
+}
+
+/* PAYMENT OPTIONS */
+
+.payment-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.payment-option {
+    min-height: 88px;
     display: flex;
-    gap: 8px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: #fff;
+    border: 1px solid #e2d9cb;
+    border-radius: 6px;
+    color: #333;
+    cursor: pointer;
+    transition: .2s;
 }
+
+.payment-option span {
+    font-size: 24px;
+}
+
+.payment-option b {
+    font-family: var(--invoice-mono);
+    font-size: 10px;
+}
+
+.payment-option:hover,
+.payment-option.active {
+    border-color: var(--invoice-accent);
+    background: #faf6ef;
+    color: var(--invoice-accent);
+}
+
+/* DESCRIPTION */
+
+.payment-description {
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 12px;
+    background: #f8f6f2;
+    border-left: 3px solid var(--invoice-accent);
+    color: #75634b;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* CONFIRM */
+
+.confirm-payment {
+    width: 100%;
+    padding: 14px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 5px;
+    background: var(--invoice-accent);
+    color: #fff;
+    font-family: var(--invoice-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.confirm-payment:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.confirm-payment:hover:not(:disabled) {
+    background: #795a2e;
+}
+
+/* SUCCESS */
+
+.payment-success {
+    padding: 16px;
+    background: #edf7ef;
+    border: 1px solid #d5ead9;
+    border-radius: 6px;
+    color: #286b3d;
+    text-align: center;
+    font-size: 11px;
+}
+
+.payment-success p {
+    margin-top: 7px;
+    font-size: 10px;
+}
+
+/* BUTTONS */
 
 .invoice-btn {
-    font-family: var(--invoice-mono);
-    font-size: 12px;
-
-    cursor: pointer;
-
-    border-radius: 999px;
-    border: 1px solid #111;
-
-    background: transparent;
-    color: #111;
-
-    padding: 8px 16px;
-
-    transition: 0.2s ease;
-}
-
-.invoice-btn:hover {
-    background: #eee;
-}
-
-.invoice-btn.primary {
-    background: #111;
+    width: 100%;
+    display: block;
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px solid var(--invoice-accent);
+    border-radius: 5px;
+    background: var(--invoice-accent);
     color: #fff;
+    font-family: var(--invoice-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
 }
 
-.invoice-btn.primary:hover {
-    background: #333;
+.invoice-back {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: #777;
+    font-size: 10px;
+    text-decoration: none;
 }
 
+.invoice-back:hover {
+    color: var(--invoice-accent);
+}
 
-/* =====================================
-   PRINT
-===================================== */
+/* RESPONSIVE */
+
+@media (max-width: 420px) {
+    .invoice-stage {
+        padding: 12px 8px;
+    }
+
+    .invoice-paper {
+        padding: 7mm 4mm;
+    }
+
+    .payment-panel {
+        padding: 16px 12px;
+    }
+}
+
+/* PRINT */
 
 @page {
     size: 80mm auto;
@@ -329,31 +367,33 @@
 }
 
 @media print {
-
-    html,
-    body {
+    html, body {
         background: #fff !important;
     }
 
-    .invoice-buttons {
-        display: none !important;
-    }
-
     .invoice-stage {
-        padding: 0;
         display: block;
-
         min-height: auto;
+        padding: 0;
+        overflow: visible;
+        background: #fff;
     }
 
     .invoice-scroll {
+        display: block;
+        max-width: none;
         overflow: visible;
     }
 
     .invoice-paper {
         width: 80mm;
-
+        max-width: none;
+        padding: 7mm 5mm;
         box-shadow: none;
         margin: 0;
+    }
+
+    .payment-panel {
+        display: none !important;
     }
 }

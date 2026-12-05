@@ -1,4 +1,3 @@
-
 {% extends 'layout/base.html' %}
 
 {% block title %}Quản lý đơn gọi món{% endblock %}
@@ -12,11 +11,9 @@
 
 <main class="orders-page">
 
-
-
-    <!-- ORDER TABS -->
     <section class="orders-section">
 
+        <!-- ORDER TABS -->
         <div class="order-tabs">
 
             <button type="button"
@@ -24,7 +21,10 @@
                     data-tab="new">
 
                 <span>Đơn mới</span>
-                <span class="tab-count" id="newTabCount">3</span>
+
+                <span class="tab-count" id="newTabCount">
+                    {{ new_orders|length }}
+                </span>
 
             </button>
 
@@ -32,12 +32,16 @@
                     class="order-tab"
                     data-tab="completed">
 
-                <span>Đơn đã hoàn tất</span>
-                <span class="tab-count" id="completedTabCount">1</span>
+                <span>Đơn sẳn sàng phục vụ</span>
+
+                <span class="tab-count" id="completedTabCount">
+                    {{ completed_orders|length }}
+                </span>
 
             </button>
 
         </div>
+
 
         <!-- TABLE HEADER -->
         <div class="order-table-header">
@@ -49,48 +53,78 @@
 
         </div>
 
+
         <!-- NEW ORDERS -->
         <div class="order-list" id="newOrders">
 
-            <!-- ORDER 1 -->
-            <article class="order-card" data-order-id="1">
+            {% for order in new_orders %}
 
+            <article class="order-card"
+                     data-order-id="{{ order.id }}">
+
+                <!-- TABLE INFORMATION -->
                 <div class="order-table">
-                    <h3>A04</h3>
-                    <span>14:21</span>
+
+                    <h3>{{ order.dining_table.name }}</h3>
+
+                    <span>
+                        {{ order.order_time.strftime('%H:%M') }}
+                    </span>
+
                 </div>
 
+
+                <!-- FOOD LIST -->
                 <div class="order-foods">
 
-                    <div class="food-row">
-                        <span>Salad cá hồi</span>
-                        <span class="mobile-qty">1</span>
-                    </div>
+                    {% for detail in order.order_details %}
 
                     <div class="food-row">
-                        <span>Nước cam ép</span>
-                        <span class="mobile-qty">2</span>
+
+                        <span>
+                            {{ detail.dish.name }}
+                        </span>
+
+                        <span class="mobile-qty">
+                            {{ detail.quantity }}
+                        </span>
+
                     </div>
 
-                    <div class="food-row">
-                        <span>Bò bít tết</span>
-                        <span class="mobile-qty">1</span>
-                    </div>
+                    {% endfor %}
 
                 </div>
 
+
+                <!-- QUANTITY LIST -->
                 <div class="order-quantities">
-                    <span>1</span>
-                    <span>2</span>
-                    <span>1</span>
+
+                    {% for detail in order.order_details %}
+
+                    <span>
+                        {{ detail.quantity }}
+                    </span>
+
+                    {% endfor %}
+
                 </div>
 
+
+                <!-- NOTES -->
                 <div class="order-notes">
-                    <span>Chín vừa</span>
-                    <span>Ít đá</span>
-                    <span>Không ghi chú</span>
+
+                    {% for detail in order.order_details %}
+
+                    <span>
+                        {{ detail.notes if detail.notes else 'Không ghi chú' }}
+                    </span>
+
+                    {% endfor %}
+
                 </div>
 
+
+                <!-- ORDER ACTIONS -->
                 <div class="order-actions">
 
                     <button type="button"
@@ -107,158 +141,119 @@
 
             </article>
 
-            <!-- ORDER 2 -->
-            <article class="order-card" data-order-id="2">
+            {% else %}
 
-                <div class="order-table">
-                    <h3>A02</h3>
-                    <span>14:25</span>
-                </div>
+            <div class="order-empty">
 
-                <div class="order-foods">
+                <h3>Chưa có đơn hàng mới</h3>
 
-                    <div class="food-row">
-                        <span>Gỏi cuốn tôm thịt</span>
-                        <span class="mobile-qty">2</span>
-                    </div>
+                <p>Các đơn hàng đang chờ xử lý sẽ xuất hiện tại đây.</p>
 
-                    <div class="food-row">
-                        <span>Sinh tố bơ</span>
-                        <span class="mobile-qty">1</span>
-                    </div>
+            </div>
 
-                </div>
-
-                <div class="order-quantities">
-                    <span>2</span>
-                    <span>1</span>
-                </div>
-
-                <div class="order-notes">
-                    <span>Không hành</span>
-                    <span>Ít đường</span>
-                </div>
-
-                <div class="order-actions">
-
-                    <button type="button"
-                            class="btn-print">
-                        In đơn
-                    </button>
-
-                    <button type="button"
-                            class="btn-complete">
-                        Hoàn thành đơn
-                    </button>
-
-                </div>
-
-            </article>
-
-            <!-- ORDER 3 -->
-            <article class="order-card" data-order-id="3">
-
-                <div class="order-table">
-                    <h3>B01</h3>
-                    <span>14:30</span>
-                </div>
-
-                <div class="order-foods">
-
-                    <div class="food-row">
-                        <span>Cơm tấm sườn bì chả</span>
-                        <span class="mobile-qty">1</span>
-                    </div>
-
-                    <div class="food-row">
-                        <span>Trà đào cam sả</span>
-                        <span class="mobile-qty">2</span>
-                    </div>
-
-                </div>
-
-                <div class="order-quantities">
-                    <span>1</span>
-                    <span>2</span>
-                </div>
-
-                <div class="order-notes">
-                    <span>Không mỡ</span>
-                    <span>Ít đường</span>
-                </div>
-
-                <div class="order-actions">
-
-                    <button type="button"
-                            class="btn-print">
-                        In đơn
-                    </button>
-
-                    <button type="button"
-                            class="btn-complete">
-                        Hoàn thành đơn
-                    </button>
-
-                </div>
-
-            </article>
+            {% endfor %}
 
         </div>
+
 
         <!-- COMPLETED ORDERS -->
         <div class="order-list hidden" id="completedOrders">
 
-            <article class="order-card completed-card"
-                     data-order-id="4">
+            {% for order in completed_orders %}
 
+            <article class="order-card completed-card"
+                     data-order-id="{{ order.id }}">
+
+                <!-- TABLE INFORMATION -->
                 <div class="order-table">
-                    <h3>A04</h3>
-                    <span>13:45</span>
+
+                    <h3>{{ order.dining_table.name }}</h3>
+
+                    <span>
+                        {{ order.order_time.strftime('%H:%M') }}
+                    </span>
+
                 </div>
 
+
+                <!-- FOOD LIST -->
                 <div class="order-foods">
 
-                    <div class="food-row">
-                        <span>Phở bò tái</span>
-                        <span class="mobile-qty">1</span>
-                    </div>
+                    {% for detail in order.order_details %}
 
                     <div class="food-row">
-                        <span>Cà phê sữa đá</span>
-                        <span class="mobile-qty">2</span>
+
+                        <span>
+                            {{ detail.dish.name }}
+                        </span>
+
+                        <span class="mobile-qty">
+                            {{ detail.quantity }}
+                        </span>
+
                     </div>
+
+                    {% endfor %}
 
                 </div>
 
+
+                <!-- QUANTITY LIST -->
                 <div class="order-quantities">
-                    <span>1</span>
-                    <span>2</span>
+
+                    {% for detail in order.order_details %}
+
+                    <span>
+                        {{ detail.quantity }}
+                    </span>
+
+                    {% endfor %}
+
                 </div>
 
+
+                <!-- NOTES -->
                 <div class="order-notes">
-                    <span>Không ghi chú</span>
-                    <span>Ít đá</span>
+
+                    {% for detail in order.order_details %}
+
+                    <span>
+                        {{ detail.notes if detail.notes else 'Không ghi chú' }}
+                    </span>
+
+                    {% endfor %}
+
                 </div>
 
+
+                <!-- COMPLETED STATUS -->
                 <div class="order-actions">
+
                     <span class="completed-label">
                         ✓ Đã hoàn tất
                     </span>
+
                 </div>
 
             </article>
 
-        </div>
+            {% else %}
 
-        <!-- EMPTY STATE -->
-        <div class="order-empty hidden" id="emptyOrders">
-            <div class="empty-icon">♧</div>
-            <h3>Chưa có đơn hàng</h3>
-            <p>Các đơn hàng sẽ xuất hiện tại đây.</p>
+            <div class="order-empty">
+
+                <h3>Chưa có đơn hàng sẳn sàng</h3>
+
+                <p>Các đơn hàng sẳn sàng sẽ xuất hiện tại đây.</p>
+
+            </div>
+
+            {% endfor %}
+
         </div>
 
     </section>
 
 </main>
-<script src="{{ url_for('static', filename='js/order_management.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/order_management.js') }}"></script>>
 {% endblock %}

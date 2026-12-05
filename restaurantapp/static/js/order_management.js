@@ -1,18 +1,42 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const tabs = document.querySelectorAll(".order-tab");
 
-    const newCount = document.getElementById("newCount");
-    const completedCount = document.getElementById("completedCount");
+    const newOrders = document.getElementById("newOrders");
+    const completedOrders = document.getElementById("completedOrders");
 
     const newTabCount = document.getElementById("newTabCount");
     const completedTabCount = document.getElementById("completedTabCount");
 
-    const emptyOrders = document.getElementById("emptyOrders");
-
     let currentTab = "new";
 
+    // =====================================
+    // KIỂM TRA DANH SÁCH TRỐNG
+    // =====================================
+
+    function checkEmpty(list, message) {
+
+        let empty = list.querySelector(".order-empty");
+
+        const hasOrders = list.querySelectorAll(".order-card").length > 0;
+
+        if (!hasOrders) {
+
+            if (!empty) {
+                empty = document.createElement("div");
+                empty.className = "order-empty";
+                empty.innerHTML = `
+                    <h3>${message}</h3>
+                    <p>Các đơn hàng sẽ xuất hiện tại đây.</p>
+                `;
+
+                list.appendChild(empty);
+            }
+
+        } else if (empty) {
+            empty.remove();
+        }
+    }
 
     // =====================================
     // CẬP NHẬT SỐ LƯỢNG ĐƠN
@@ -20,33 +44,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateCounts() {
 
-        const newTotal = newOrders.querySelectorAll(".order-card").length;
+        const newTotal =
+            newOrders.querySelectorAll(".order-card").length;
 
-        const completedTotal = completedOrders.querySelectorAll(".order-card").length;
+        const completedTotal =
+            completedOrders.querySelectorAll(".order-card").length;
 
         newTabCount.textContent = newTotal;
         completedTabCount.textContent = completedTotal;
 
-        checkEmpty();
-    }
+        checkEmpty(newOrders, "Chưa có đơn hàng mới");
 
-
-    // =====================================
-    // KIỂM TRA ĐƠN TRỐNG
-    // =====================================
-
-    function checkEmpty() {
-
-        const currentList = currentTab === "new"
-            ? newOrders
-            : completedOrders;
-
-        emptyOrders.classList.toggle(
-            "hidden",
-            currentList.querySelectorAll(".order-card").length > 0
+        checkEmpty(
+            completedOrders,
+            "Chưa có đơn hàng hoàn tất"
         );
     }
-
 
     // =====================================
     // CHUYỂN TAB
@@ -74,18 +87,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 currentTab !== "completed"
             );
 
-            checkEmpty();
-
         });
 
     });
-
 
     // =====================================
     // HOÀN THÀNH ĐƠN
     // =====================================
 
-    document.addEventListener("click", function (event) {
+    document.addEventListener("click", async function (event) {
 
         const button = event.target.closest(".btn-complete");
 
@@ -95,30 +105,59 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!card) return;
 
+        const orderId = card.dataset.orderId;
+
         const confirmed = confirm(
             "Bạn có chắc chắn muốn hoàn thành đơn này?"
         );
 
         if (!confirmed) return;
 
-        // Xóa nút hoàn thành
-        const actions = card.querySelector(".order-actions");
+        button.disabled = true;
+        button.textContent = "Đang cập nhật...";
 
-        actions.innerHTML = `
-            <span class="completed-label">
-                ✓ Đã hoàn tất
-            </span>
-        `;
+        try {
 
-        card.classList.add("completed-card");
+            const response = await fetch(
+                `/api/orders/${orderId}/complete`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
 
-        // Chuyển sang danh sách hoàn tất
-        completedOrders.prepend(card);
+            const data = await response.json();
 
-        updateCounts();
+            if (!response.ok) {
+                throw new Error(data.message || "Không thể hoàn thành đơn!");
+            }
+
+            const actions = card.querySelector(".order-actions");
+
+            actions.innerHTML = `
+                <span class="completed-label">
+                    ✓ Đã chế biến xong
+                </span>
+            `;
+
+            card.classList.add("completed-card");
+
+            completedOrders.prepend(card);
+
+            updateCounts();
+
+        } catch (error) {
+
+            alert(error.message);
+
+            button.disabled = false;
+            button.textContent = "Hoàn thành đơn";
+
+        }
 
     });
-
 
     // =====================================
     // IN ĐƠN
@@ -134,7 +173,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!card) return;
 
-        // Đánh dấu đơn cần in
         document.querySelectorAll(".order-card").forEach(function (item) {
             item.classList.remove("printing-order");
         });
@@ -147,8 +185,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
-    // Xóa trạng thái sau khi in
     window.addEventListener("afterprint", function () {
 
         document.body.classList.remove("printing-single-order");
@@ -158,11 +194,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     });
-
-
-    // =====================================
-    // KHỞI TẠO
-    // =====================================
 
     updateCounts();
 

@@ -207,7 +207,7 @@ payBtn.addEventListener("click", () => {
     const total = formatPrice(getTotalPrice());
 
     confirmMessage.textContent =
-        `Xác nhận thanh toán ${quantity} món, tổng cộng ${total}?`;
+        `Xác nhận đặt ${quantity} món, tổng cộng ${total}?`;
 
     confirmModal.hidden = false;
 });
@@ -222,37 +222,70 @@ cancelPayBtn.addEventListener("click", () => {
 });
 
 
-// =====================================
-// XÁC NHẬN THANH TOÁN
-// =====================================
 
-confirmPayBtn.addEventListener("click", () => {
+// XÁC NHẬN ĐƠN HÀNG VÀ LƯU DATABASE
 
-    // Kiểm tra lại đơn hàng
-    if (order.length === 0) {
+confirmPayBtn.addEventListener("click", async () => {
+
+    if (!checkoutData || order.length === 0) {
+        alert("Không có dữ liệu đơn hàng!");
         return;
     }
 
-    // Lấy dữ liệu cuối cùng
+    const tableId = checkoutData.tableId;
+
+    if (!tableId) {
+        alert("Không tìm thấy thông tin bàn!");
+        return;
+    }
+
     const finalOrder = {
-        items: order,
-        total: getTotalPrice(),
-        totalQuantity: getTotalQuantity()
+        tableId: Number(tableId),
+
+        items: order.map(item => ({
+            id: Number(item.id),
+            quantity: Number(item.quantity),
+            note: item.note || ""
+        }))
     };
 
-    // TODO: Gửi finalOrder lên API đặt hàng
-    console.log("Final order:", finalOrder);
+    confirmPayBtn.disabled = true;
+    confirmPayBtn.textContent = "Đang lưu...";
 
-    // Thông báo demo
-    alert("Đã xác nhận đơn hàng!");
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(finalOrder)
+        });
 
-    // Xóa dữ liệu đơn hàng tạm thời
-    sessionStorage.removeItem("checkoutData");
+        const result = await response.json();
 
-    // Quay lại trang trước
-    window.location.href = "/";
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Không thể lưu đơn hàng!"
+            );
+        }
+
+        // Xóa dữ liệu tạm sau khi lưu thành công
+        sessionStorage.removeItem("checkoutData");
+
+        alert(
+            `Đã xác nhận đơn hàng #${result.order_id} thành công!`
+        );
+
+        // Chuyển về trang quản lý bàn
+        window.location.href = "/table";
+
+    } catch (error) {
+        alert(error.message);
+
+        confirmPayBtn.disabled = false;
+        confirmPayBtn.textContent = "Xác nhận";
+    }
 });
-
 
 // =====================================
 // ĐÓNG MODAL KHI BẤM RA NGOÀI

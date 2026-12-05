@@ -2,10 +2,13 @@ from flask_admin import Admin, BaseView, expose, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from restaurantapp import app, db
 from models import *
-from flask_login import logout_user, current_user
+from flask_login import logout_user, current_user, login_required
+from decorators import role_required
 
 class MyAdminIndexView(AdminIndexView):
     @expose('/')
+    @login_required
+    @role_required("ADMIN")
     def index(self):
         return self.render('admin/index.html')
 
