@@ -1,13 +1,10 @@
-from flask import Flask, jsonify, render_template, request, redirect, url_for, session
-from sqlalchemy import update, or_
-from datetime import datetime, timedelta
-from restaurantapp import app, login, db, socketio
+from flask import jsonify, render_template, request, redirect, url_for, session
+from restaurantapp import login, socketio
 import dao
 import admin
 from flask_login import login_user, logout_user, current_user, login_required
 from decorators import role_required
-from flask_socketio import join_room, leave_room
-
+from flask_socketio import join_room
 from models import *
 
 @app.get("/")
@@ -20,10 +17,9 @@ def index():
 def table():
     tables = dao.get_tables()
     statistics = dao.get_table_statistics()
-
     floors = sorted(set(table.floor for table in tables))
 
-    return render_template("index.html", tables=tables, floors=floors, **statistics)
+    return render_template("table_list.html", tables=tables, floors=floors, **statistics)
 
 @app.route("/menu")
 @role_required("WAITER")
@@ -35,18 +31,137 @@ def menu():
 
     return render_template("menu.html", table_id=table_id, categories=categories, dishes=dishes)
 
-@app.route("/order")
-def pay():
-    return render_template("order.html")
+@app.route('/order')
+@role_required("WAITER")
+@login_required
+def order():
+    cart = session.get("cart", [])
+    table_id = session.get("table_id")
+
+    if not cart:
+        return render_template(
+            "order.html",
+            cart=[],
+            total_price=0,
+            table_id=table_id
+        )
+
+    # Lấy thông tin món ăn từ database
+    cart_items = []
+    total_price = 0
+
+    for item in cart:
+
+        dish = dao.get_active_dish_by_id(item["id"])
+
+        if not dish:
+            continue
+
+        quantity = int(item["quantity"])
+
+        subtotal = dish.price * quantity
+        total_price += subtotal
+
+        cart_items.append({
+            "dish": dish,
+            "quantity": quantity,
+            "note": item.get("note", ""),
+            "subtotal": subtotal
+        })
+
+    return render_template("order.html", cart=cart_items, total_price=total_price, table_id=table_id)
+
+@app.route("/api/carts", methods=["POST"])
+@login_required
+@role_required("WAITER")
+def save_cart():
+    data = request.get_json(silent=True) or {}
+
+    table_id = data.get("tableId")
+    items = data.get("items")
+
+    if not table_id or not isinstance(items, list) or not items:
+        return jsonify({
+            "success": False,
+            "message": "Giỏ hàng không hợp lệ!"
+        }), 400
+
+    try:
+        table_id = int(table_id)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Mã bàn không hợp lệ!"
+        }), 400
+
+    table = dao.get_active_table_by_id(table_id)
+
+    if not table:
+        return jsonify({
+            "success": False,
+            "message": "Không tìm thấy bàn!"
+        }), 404
+
+    cart = []
+
+    for item in items:
+        if not isinstance(item, dict):
+            return jsonify({
+                "success": False,
+                "message": "Thông tin món ăn không hợp lệ!"
+            }), 400
+
+        dish_id = item.get("id")
+        quantity = item.get("quantity")
+        note = item.get("note", "")
+
+        if (
+            not isinstance(dish_id, int)
+            or isinstance(dish_id, bool)
+            or not isinstance(quantity, int)
+            or isinstance(quantity, bool)
+            or quantity <= 0
+        ):
+            return jsonify({
+                "success": False,
+                "message": "Mã món hoặc số lượng không hợp lệ!"
+            }), 400
+
+        if not isinstance(note, str) or len(note) > 50:
+            return jsonify({
+                "success": False,
+                "message": "Ghi chú không hợp lệ!"
+            }), 400
+
+        dish = dao.get_active_dish_by_id(dish_id)
+
+        if not dish:
+            return jsonify({
+                "success": False,
+                "message": "Món ăn không tồn tại hoặc đã ngừng bán!"
+            }), 400
+
+        cart.append({
+            "id": dish_id,
+            "quantity": quantity,
+            "note": note.strip()
+        })
+
+    session["cart"] = cart
+    session["table_id"] = table.id
+    session.modified = True
+
+    return jsonify({
+        "success": True,
+        "message": "Đã cập nhật giỏ hàng!"
+    }), 200
 
 @app.route("/api/orders", methods=["POST"])
 @role_required("WAITER")
 @login_required
 def create_order():
-    data = request.get_json(silent=True) or {}
-
-    table_id = data.get("tableId")
-    items = data.get("items", [])
+    table_id = session.get("table_id")
+    items = session.get("cart", [])
 
     if not table_id or not isinstance(items, list) or not items:
         return jsonify({
@@ -60,21 +175,12 @@ def create_order():
             "message": "Mã bàn không hợp lệ!"
         }), 400
 
-    table = db.session.get(DiningTable, table_id)
+    table = dao.get_active_table_by_id(table_id)
 
-    if not table or not table.active:
+    if not table:
         return jsonify({
             "message": "Không tìm thấy bàn!"
         }), 404
-
-    # Nếu bàn đang bị khóa bởi nhân viên khác thì không cho đặt món
-    if (
-        table.status == TableStatus.LOCKED
-        and table.locked_by != current_user.id
-    ):
-        return jsonify({
-            "message": "Bàn đang được nhân viên khác sử dụng!"
-        }), 409
 
     try:
         order_items = []
@@ -111,9 +217,9 @@ def create_order():
                     "message": "Ghi chú không được vượt quá 50 ký tự!"
                 }), 400
 
-            dish = db.session.get(Dish, dish_id)
+            dish = dao.get_active_dish_by_id(dish_id)
 
-            if not dish or not dish.active:
+            if not dish:
                 return jsonify({
                     "message": "Có món ăn không tồn tại hoặc đã ngừng bán!"
                 }), 400
@@ -146,13 +252,43 @@ def create_order():
 
             db.session.add(detail)
 
-        # Cập nhật trạng thái bàn
+        # Cập nhật trạng thái bàn sau khi tạo đơn thành công
         table.status = TableStatus.OCCUPIED
-        table.locked_by = None
-        table.locked_at = None
-
-        # Lưu đơn và chi tiết đơn cùng lúc
         db.session.commit()
+        session.pop("cart", None)
+        session.pop("table_id", None)
+
+        # Cập nhật trạng thái bàn cho tất cả nhân viên phục vụ
+        socketio.emit(
+            "table_updated",
+            {
+                "table_id": table.id,
+                "table_name": table.name,
+                "status": "OCCUPIED"
+            },
+            to="waiters"
+        )
+
+        socketio.emit(
+            "new_order",
+            {
+                "id": new_order.id,
+                "table_id": table.id,
+                "table_name": table.name,
+                "staff_name": current_user.username,
+                "status": new_order.status.name,
+                "order_time": new_order.order_time.strftime("%H:%M"),
+                "items": [
+                    {
+                        "name": item["dish"].name,
+                        "quantity": item["quantity"],
+                        "note": item["note"]
+                    }
+                    for item in order_items
+                ]
+            },
+            to="kitchen"
+        )
 
         return jsonify({
             "message": "Xác nhận đơn hàng thành công!",
@@ -170,79 +306,134 @@ def create_order():
             "message": "Có lỗi xảy ra khi lưu đơn hàng!"
         }), 500
 
+@socketio.on("connect")
+def handle_user_connect(auth=None):
+
+    if not current_user.is_authenticated:
+        return False
+
+    staff_roles = [
+        staff.role.name.upper()
+        for staff in current_user.staffs
+        if staff.role
+    ]
+
+    if "KITCHEN" in staff_roles:
+        join_room("kitchen")
+
+    elif "WAITER" in staff_roles:
+        join_room("waiters")
+
+    else:
+        return False
+
+def calculate_bill_amount(bill):
+    subtotal = sum(
+        float(detail.subtotal or 0)
+        for order in bill.food_orders
+        for detail in order.order_details
+    )
+
+    vat = round(subtotal * 0.10)
+
+    discount = 0
+    if subtotal > 500000:
+        discount = round(subtotal * 0.05)
+
+    grand_total = subtotal + vat - discount
+
+    return {
+        "subtotal": subtotal,
+        "vat": vat,
+        "discount": discount,
+        "grand_total": grand_total
+    }
+
 @app.route("/invoice")
 @login_required
 def invoice():
-
     table_id = request.args.get("table_id", type=int)
     bill_id = request.args.get("bill_id", type=int)
 
     if bill_id:
-        bill = Bill.query.get_or_404(bill_id)
+        bill = dao.get_bill_by_id(bill_id)
+
+        if not bill:
+            return "Không tìm thấy hóa đơn!", 404
 
     elif table_id:
         table = DiningTable.query.get_or_404(table_id)
 
-        bill = Bill.query.filter_by(
-            diningtable_id=table_id,
-            is_paid=False
-        ).first()
+        bill = dao.get_unpaid_bill_by_table(table_id)
 
-        if not bill:
-            orders = FoodOrder.query.filter(
-                FoodOrder.diningtable_id == table_id,
-                FoodOrder.bill_id.is_(None),
-                FoodOrder.status.in_([
-                    Status.READY,
-                    Status.SERVED
-                ])
-            ).all()
+        try:
+            orders = dao.get_unbilled_orders_by_table(table_id)
 
-            if not orders:
-                return "Bàn chưa có đơn hàng hoàn thành để thanh toán", 400
+            if not bill:
+                if not orders:
+                    return "Bàn chưa có đơn hàng hoàn thành để thanh toán", 400
 
-            bill = Bill(
-                staff_id=current_user.id,
-                diningtable_id=table_id,
-                total=0
-            )
+                bill = Bill(
+                    staff_id=current_user.id,
+                    diningtable_id=table_id,
+                    total=0,
+                    is_paid=False
+                )
 
-            db.session.add(bill)
-            db.session.flush()
-
-            total = 0
+                db.session.add(bill)
+                db.session.flush()
 
             for order in orders:
                 order.bill_id = bill.id
 
-                for detail in order.order_details:
-                    total += detail.subtotal
+            db.session.flush()
 
-            bill.total = total
+            amounts = calculate_bill_amount(bill)
+
+            # Bill.total lưu tổng tiền món ăn trước VAT và giảm giá
+            bill.total = amounts["subtotal"]
 
             db.session.commit()
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Lỗi cập nhật hóa đơn")
+
+            return "Không thể cập nhật hóa đơn!", 500
 
     else:
         return "Thiếu thông tin bàn hoặc hóa đơn", 400
 
+    amounts = calculate_bill_amount(bill)
+
     return render_template(
         "invoice.html",
-        bill=bill
+        bill=bill,
+        subtotal=amounts["subtotal"],
+        vat=amounts["vat"],
+        discount=amounts["discount"],
+        grand_total=amounts["grand_total"]
     )
 
 @app.route("/api/bills/<int:bill_id>/pay", methods=["POST"])
 @login_required
 def pay_bill(bill_id):
 
-    bill = Bill.query.get_or_404(bill_id)
+    bill = dao.get_bill_by_id(bill_id)
+
+    if not bill:
+        return jsonify({
+            "success": False,
+            "message": "Không tìm thấy hóa đơn!"
+        }), 404
 
     if bill.is_paid:
         return jsonify({
             "success": False,
-            "message": "Hóa đơn đã được thanh toán"
+            "message": "Hóa đơn đã được thanh toán!"
         }), 400
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     method = data.get("method")
 
     methods = {
@@ -254,55 +445,65 @@ def pay_bill(bill_id):
     if method not in methods:
         return jsonify({
             "success": False,
-            "message": "Phương thức thanh toán không hợp lệ"
+            "message": "Phương thức thanh toán không hợp lệ!"
         }), 400
 
-    payment = Payment(
-        bill_id=bill.id,
-        method=methods[method],
-        paid_at=datetime.now()
-    )
+    try:
+        # Tính lại số tiền từ chi tiết hóa đơn
+        amounts = calculate_bill_amount(bill)
 
-    bill.payment = payment
-    bill.is_paid = True
-    bill.paid_at = datetime.now()
+        bill.total = amounts["subtotal"]
 
-    table = DiningTable.query.get(bill.diningtable_id)
-    table.status = TableStatus.AVAILABLE
+        payment = Payment(
+            bill_id=bill.id,
+            method=methods[method],
+            paid_at=datetime.now()
+        )
 
-    db.session.commit()
+        bill.payment = payment
+        bill.is_paid = True
+        bill.paid_at = datetime.now()
 
-    return jsonify({
-        "success": True,
-        "message": "Thanh toán thành công",
-        "bill_id": bill.id
-    })
+        table = db.session.get(
+            DiningTable,
+            bill.diningtable_id
+        )
 
-# @app.route("/chef")
-# @login_required
-# @role_required("KITCHEN")
-# def order_management():
-#
-#     # Lấy đơn mới và đang chế biến
-#     new_orders = FoodOrder.query.filter(
-#         FoodOrder.active == True,
-#         FoodOrder.status.in_([
-#             Status.PENDING,
-#             Status.COOKING
-#         ])
-#     ).order_by(
-#         FoodOrder.order_time.desc()
-#     ).all()
-#
-#     # Lấy đơn đã hoàn thành
-#     completed_orders = FoodOrder.query.filter(
-#         FoodOrder.active == True,
-#         FoodOrder.status == Status.DONE
-#     ).order_by(
-#         FoodOrder.order_time.desc()
-#     ).all()
-#
-#     return render_template("order_management.html", new_orders=new_orders, completed_orders=completed_orders)
+        if table:
+            table.status = TableStatus.AVAILABLE
+
+        db.session.commit()
+
+        if table:
+            socketio.emit(
+                "table_updated",
+                {
+                    "table_id": table.id,
+                    "table_name": table.name,
+                    "status": "AVAILABLE"
+                },
+                to="waiters"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Thanh toán thành công!",
+            "bill_id": bill.id,
+            "subtotal": amounts["subtotal"],
+            "vat": amounts["vat"],
+            "discount": amounts["discount"],
+            "grand_total": amounts["grand_total"]
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+
+        app.logger.exception("Lỗi thanh toán hóa đơn")
+
+        return jsonify({
+            "success": False,
+            "message": "Không thể thanh toán hóa đơn!"
+        }), 500
 
 @app.route("/chef")
 @login_required
@@ -310,39 +511,19 @@ def pay_bill(bill_id):
 def order_management():
 
     # Đơn mới và đang chế biến
-    new_orders = FoodOrder.query.filter(
-        FoodOrder.active == True,
-        FoodOrder.status.in_([
-            Status.PENDING,
-            Status.COOKING
-        ])
-    ).order_by(
-        FoodOrder.order_time.desc()
-    ).all()
+    new_orders = dao.get_kitchen_new_orders()
 
     # Đơn đã chế biến xong, chờ phục vụ
-    completed_orders = FoodOrder.query.filter(
-        FoodOrder.active == True,
-        FoodOrder.status == Status.READY
-    ).order_by(
-        FoodOrder.order_time.desc()
-    ).all()
+    completed_orders = dao.get_kitchen_completed_orders()
 
-    return render_template(
-        "order_management.html",
-        new_orders=new_orders,
-        completed_orders=completed_orders
-    )
+    return render_template("kitchen_orders.html", new_orders=new_orders, completed_orders=completed_orders)
 
 @app.route("/api/orders/<int:order_id>/complete", methods=["POST"])
 @login_required
 @role_required("KITCHEN")
 def complete_order(order_id):
 
-    order = FoodOrder.query.filter_by(
-        id=order_id,
-        active=True
-    ).first()
+    order = dao.get_active_order_by_id(order_id)
 
     if not order:
         return jsonify({
@@ -357,8 +538,26 @@ def complete_order(order_id):
         }), 400
 
     try:
+
         order.status = Status.READY
         db.session.commit()
+
+        socketio.emit(
+            "order_ready",
+            {
+                "order_id": order.id,
+                "table_name": order.dining_table.name,
+                "status": order.status.name,
+                "items": [
+                    {
+                        "name": detail.dish.name,
+                        "quantity": detail.quantity
+                    }
+                    for detail in order.order_details
+                ]
+            },
+            to="waiters"
+        )
 
         return jsonify({
             "success": True,
@@ -412,16 +611,7 @@ def redirect_by_role(user):
 @role_required("WAITER")
 def get_ready_orders():
 
-    orders = FoodOrder.query.filter(
-        FoodOrder.active == True,
-        FoodOrder.status == Status.READY,
-        or_(
-            FoodOrder.assigned_waiter_id == None,
-            FoodOrder.assigned_waiter_id == current_user.id
-        )
-    ).order_by(
-        FoodOrder.order_time.asc()
-    ).all()
+    orders = dao.get_ready_orders_for_waiter(current_user.id)
 
     result = []
 
@@ -445,36 +635,25 @@ def get_ready_orders():
 
     return jsonify(result)
 
-@app.route(
-    "/api/orders/<int:order_id>/claim",
-    methods=["POST"]
-)
+@app.route("/api/orders/<int:order_id>/claim", methods=["POST"])
 @login_required
 @role_required("WAITER")
 def claim_order(order_id):
 
     try:
-        result = db.session.execute(
-            update(FoodOrder)
-            .where(
-                FoodOrder.id == order_id,
-                FoodOrder.active == True,
-                FoodOrder.status == Status.READY,
-                FoodOrder.assigned_waiter_id == None
-            )
-            .values(
-                assigned_waiter_id=current_user.id,
-                claimed_at=datetime.now()
-            )
+        result = dao.claim_order(
+            order_id,
+            current_user.id,
+            datetime.now()
         )
 
-        if result.rowcount == 0:
+        if result == 0:
 
             db.session.rollback()
 
-            order = db.session.get(FoodOrder, order_id)
+            order = dao.get_active_order_by_id(order_id)
 
-            if not order or not order.active:
+            if not order:
                 return jsonify({
                     "success": False,
                     "message": "Không tìm thấy đơn hàng!"
@@ -493,6 +672,15 @@ def claim_order(order_id):
 
         db.session.commit()
 
+        socketio.emit(
+            "order_claimed",
+            {
+                "order_id": order_id,
+                "waiter_id": current_user.id
+            },
+            to="waiters"
+        )
+
         return jsonify({
             "success": True,
             "message": "Bạn đã nhận phục vụ đơn hàng!",
@@ -510,18 +698,13 @@ def claim_order(order_id):
             "message": "Không thể nhận đơn hàng!"
         }), 500
 
-@app.route(
-    "/api/orders/<int:order_id>/served",
-    methods=["POST"]
-)
+
+@app.route("/api/orders/<int:order_id>/served", methods=["POST"])
 @login_required
 @role_required("WAITER")
 def served_order(order_id):
 
-    order = FoodOrder.query.filter_by(
-        id=order_id,
-        active=True
-    ).first()
+    order = dao.get_active_order_by_id(order_id)
 
     if not order:
         return jsonify({
@@ -546,6 +729,25 @@ def served_order(order_id):
 
         db.session.commit()
 
+        event_data = {
+            "order_id": order.id,
+            "waiter_id": current_user.id
+        }
+
+        # Thông báo cho trang quản lý bếp
+        socketio.emit(
+            "order_served",
+            event_data,
+            to="kitchen"
+        )
+
+        # Thông báo cho các nhân viên phục vụ
+        socketio.emit(
+            "order_served",
+            event_data,
+            to="waiters"
+        )
+
         return jsonify({
             "success": True,
             "message": "Đã xác nhận phục vụ thành công!"
@@ -561,24 +763,6 @@ def served_order(order_id):
             "success": False,
             "message": "Không thể cập nhật trạng thái!"
         }), 500
-
-# @app.route("/login", methods=['GET', 'POST'])
-# def login_page():
-#     err_msg = None
-#     if request.method.__eq__('POST'):
-#         username = request.form.get('username')
-#         password = request.form.get('password')
-#
-#         user = dao.auth(username, password)
-#         if user:
-#             login_user(user=user)
-#             if user.user_role.name == "ADMIN":
-#                 return redirect(url_for("admin.index"))
-#             return redirect(url_for("table"))
-#         else:
-#             err_msg = "Tài khoản hoặc mật khẩu không đúng!"
-#
-#     return render_template("login.html", err_msg=err_msg)
 
 @app.route("/login", methods=["GET", "POST"])
 def login_page():
@@ -612,14 +796,7 @@ def login_page():
         else:
             err_msg = "Tài khoản hoặc mật khẩu không đúng!"
 
-    return render_template(
-        "login.html",
-        err_msg=err_msg
-    )
-
-# @login_manager.user_loader
-# def load_user(user_id):
-#     return User.query.get(user_id)
+    return render_template("login.html", err_msg=err_msg)
 
 @login.user_loader
 def load_user(user_id):
@@ -635,5 +812,9 @@ def logout_my_user():
     return redirect("/login")
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    socketio.run(
+        app,
+        debug=True,
+        allow_unsafe_werkzeug=True
+    )
 

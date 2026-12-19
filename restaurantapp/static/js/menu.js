@@ -555,12 +555,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+
     // =====================================
     // 18. PLACE ORDER
     // =====================================
 
+    $("orderBtn").addEventListener("click", async () => {
 
-    $("orderBtn").addEventListener("click", () => {
         const ids = Object.keys(state.order);
 
         if (ids.length === 0) {
@@ -568,7 +569,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Lấy mã bàn từ URL /menu?table_id=5
+        // Lấy mã bàn từ URL
         const params = new URLSearchParams(window.location.search);
         const tableId = params.get("table_id");
 
@@ -577,33 +578,53 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const orderData = ids.map(id => {
-            const item = findItem(id);
+        // Chuẩn bị dữ liệu giỏ hàng
+        const orderData = ids.map(id => ({
+            id: Number(id),
+            quantity: state.order[id],
+            note: state.notes[id] || ""
+        }));
 
-            return {
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                quantity: state.order[id],
-                note: state.notes[id] || ""
-            };
-        });
+        const orderBtn = $("orderBtn");
 
-        const checkoutData = {
-            tableId: Number(tableId),
-            items: orderData
-        };
+        try {
 
-        sessionStorage.setItem(
-            "checkoutData",
-            JSON.stringify(checkoutData)
-        );
+            orderBtn.disabled = true;
 
-        // Chuyển sang trang xác nhận đơn hàng
-        window.location.href =
-            `/order?table_id=${encodeURIComponent(tableId)}`;
+            const response = await fetch("/api/carts", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    tableId: Number(tableId),
+                    items: orderData
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Không thể lưu giỏ hàng!");
+                return;
+            }
+
+            // Chuyển sang trang xác nhận
+            window.location.href =
+                `/order?table_id=${encodeURIComponent(tableId)}`;
+
+        } catch (error) {
+
+            console.error("Lỗi lưu giỏ hàng:", error);
+            alert("Không thể kết nối đến máy chủ!");
+
+        } finally {
+
+            orderBtn.disabled = false;
+
+        }
+
     });
-
 
 
     // =====================================

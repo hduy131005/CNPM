@@ -36,7 +36,6 @@
     border-bottom: 1px solid var(--line);
   }
 
-  /* Thanh đậm: nở từ giữa ra hai phía */
   .field::after {
     content: "";
     position: absolute;

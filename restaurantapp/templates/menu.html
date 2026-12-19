@@ -13,7 +13,6 @@
 
 <main class="page">
 
-    <!-- DANH MỤC MÓN ĂN -->
     <nav class="categories"
          id="categories"
          aria-label="Danh mục">
@@ -34,8 +33,6 @@
 
     </nav>
 
-
-    <!-- TÌM KIẾM -->
     <input
         class="search"
         id="search"
@@ -44,8 +41,6 @@
         aria-label="Tìm món"
     >
 
-
-    <!-- PHÂN TRANG -->
     <div class="pager">
 
         <button type="button"
@@ -82,8 +77,6 @@
 
     </div>
 
-
-    <!-- DANH SÁCH MÓN ĂN -->
     <section class="menu"
              id="menu"
              aria-live="polite">
@@ -100,10 +93,8 @@
                  tabindex="0"
                  aria-pressed="false">
 
-            <!-- HÌNH ẢNH -->
             <div class="thumb"></div>
 
-            <!-- THÔNG TIN MÓN -->
             <div class="info-box">
 
                 <p class="name" title="{{ dish.name }}">
@@ -128,8 +119,6 @@
 
     </section>
 
-
-    <!-- THANH ĐƠN HÀNG -->
     <footer class="order-bar">
 
         <div class="summary" id="summary"></div>
@@ -143,14 +132,11 @@
 
     </footer>
 
-
-    <!-- CHI TIẾT MÓN ĂN -->
     <section class="detail-view"
              id="detailView"
              hidden
              aria-label="Chi tiết món ăn">
 
-        <!-- NÚT QUAY LẠI -->
         <button type="button"
                 class="back-btn"
                 id="backBtn"
@@ -174,7 +160,6 @@
 
         <div class="detail-container">
 
-            <!-- HÌNH ẢNH -->
             <div class="detail-image">
 
                 <img id="detailImage"
@@ -183,8 +168,6 @@
 
             </div>
 
-
-            <!-- THÔNG TIN -->
             <div class="detail-content">
 
                 <div class="detail-info">
@@ -197,8 +180,6 @@
 
                 </div>
 
-
-                <!-- SỐ LƯỢNG -->
                 <div class="quantity-control">
 
                     <button type="button"
@@ -219,15 +200,11 @@
 
                 </div>
 
-
-                <!-- GHI CHÚ -->
                 <textarea id="dishNote"
                           class="dish-note"
                           placeholder="Ghi chú món ăn"
                           aria-label="Ghi chú món ăn"></textarea>
 
-
-                <!-- ĐẶT MÓN -->
                 <button type="button"
                         class="detail-order-btn"
                         id="detailOrderBtn">

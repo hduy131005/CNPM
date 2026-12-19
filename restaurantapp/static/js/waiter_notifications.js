@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const container = document.createElement("div");
@@ -232,8 +231,39 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    checkReadyOrders();
+    // Kết nối WebSocket
+    const socket = io();
 
-    setInterval(checkReadyOrders, 5000);
+    // Khi kết nối thành công, tải các đơn đang chờ
+    socket.on("connect", function () {
+        console.log("Đã kết nối SocketIO - Nhân viên phục vụ");
+        checkReadyOrders();
+    });
+
+    // Bếp hoàn thành đơn
+    socket.on("order_ready", function (order) {
+        console.log("Nhận được đơn mới từ bếp:", order);
+
+        checkReadyOrders();
+    });
+
+    // Nhân viên khác đã nhận đơn
+    socket.on("order_claimed", function (data) {
+        console.log("Đơn hàng đã được nhận:", data.order_id);
+
+        checkReadyOrders();
+    });
+
+    // Đơn hàng đã được phục vụ
+    socket.on("order_served", function (data) {
+        console.log("Đơn đã phục vụ:", data.order_id);
+
+        checkReadyOrders();
+    });
+
+    // Mất kết nối
+    socket.on("disconnect", function () {
+        console.log("Mất kết nối SocketIO");
+    });
 
 });

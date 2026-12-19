@@ -1,7 +1,7 @@
-from flask_admin import Admin, BaseView, expose, AdminIndexView
+from flask_admin import Admin, expose, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
-from restaurantapp import app, db
 from models import *
+from restaurantapp import app, db
 from flask_login import logout_user, current_user, login_required
 from decorators import role_required
 
@@ -12,7 +12,15 @@ class MyAdminIndexView(AdminIndexView):
     def index(self):
         return self.render('admin/index.html')
 
-admin = Admin(app, name="Quản Lý Nhà Hàng", index_view=MyAdminIndexView())
+admin = Admin(
+    app,
+    name="Quản Lý Nhà Hàng",
+    index_view=MyAdminIndexView(
+        name="Dashboard",
+        endpoint="admin",
+        url="/admin"
+    )
+)
 
 class AdminModelView(ModelView):
     list_template = 'admin/model/mylist.html'
@@ -52,7 +60,7 @@ class OrderDetailView(ReadOnlyModelaView):
     column_list = ['order_id', 'dish_id', 'quantity', 'note']
 
 class BillView(ReadOnlyModelaView):
-    column_list = ['staff_id', 'order_id', 'total', 'is_paid']
+    column_list = ['staff_id', 'total', 'is_paid']
 
 class PaymentView(ReadOnlyModelaView):
     column_list = ['bill_id', 'method']
@@ -67,4 +75,3 @@ admin.add_view(FoodOrderView(FoodOrder, db.session))
 admin.add_view(OrderDetailView(OrderDetail, db.session))
 admin.add_view(BillView(Bill, db.session))
 admin.add_view(PaymentView(Payment, db.session))
-

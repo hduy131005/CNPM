@@ -1,6 +1,6 @@
 {% extends 'layout/base.html' %}
 
-{% block title %}Hóa đơn thanh toán{% endblock %}
+{% block title %}Hóa đơn{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet"
@@ -9,258 +9,274 @@
 
 {% block content %}
 
-
 <main class="invoice-stage">
 
     <div class="invoice-scroll">
 
-        <!-- TỜ HÓA ĐƠN -->
         <article class="invoice-paper">
 
-            <div class="invoice-shop">RESTAURANT</div>
+            <header class="invoice-header">
+                <h1>HÓA ĐƠN</h1>
+            </header>
 
-            <div class="invoice-title">HÓA ĐƠN</div>
+            <div class="invoice-line"></div>
 
-            <hr>
+            <section class="invoice-info">
 
-            <div class="invoice-meta">
-                <div>Số bàn: <b>{{ bill.dining_table.name }}</b></div>
-                <div>Nhân viên: <b>{{ bill.staff_id }}</b></div>
-                <div>Mã hóa đơn: <b>#{{ bill.id }}</b></div>
-                <div>Ngày: <b>{{ bill.created_at.strftime('%d/%m/%Y') }}</b></div>
-                <div>Giờ lập: <b>{{ bill.created_at.strftime('%H:%M') }}</b></div>
-            </div>
+                <div class="info-column">
+                    <p>
+                        <span>Số bàn:</span>
+                        <strong>{{ bill.dining_table.name }}</strong>
+                    </p>
 
-            <hr>
+                    <p>
+                        <span>Mã hóa đơn:</span>
+                        <strong>
+                            {{ bill.code if bill.code is defined and bill.code else bill.id }}
+                        </strong>
+                    </p>
 
-            <table class="invoice-menu">
-                <thead>
-                <tr>
-                    <th class="col-name">Tên món</th>
-                    <th class="col-qty">SL</th>
-                    <th class="col-price">Thành tiền</th>
-                </tr>
-                </thead>
+                    <p>
+                        <span>Giờ vào:</span>
+                        <strong>
+                            {{ bill.created_at.strftime('%H:%M') if bill.created_at else '--:--' }}
+                        </strong>
+                    </p>
+                </div>
 
-                <tbody>
-                {% set ns = namespace(qty=0) %}
+                <div class="info-column">
+                    <p>
+                        <span>Nhân viên:</span>
+                        <strong>{{ current_user.id }}</strong>
+                    </p>
 
-                {% for order in bill.food_orders %}
+                    <p>
+                        <span>Ngày:</span>
+                        <strong>
+                            {{ bill.created_at.strftime('%d/%m/%Y') if bill.created_at else '' }}
+                        </strong>
+                    </p>
+                </div>
+
+            </section>
+
+            <div class="invoice-line"></div>
+
+            <section class="invoice-items">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="item-name">TÊN MÓN</th>
+                            <th class="item-quantity">SL</th>
+                            <th class="item-price">THÀNH TIỀN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in bill.food_orders %}
+                            {% for detail in order.order_details %}
+                            <tr>
+                                <td class="item-name">
+                                    {{ detail.dish.name if detail.dish else 'Món ăn' }}
+                                </td>
+
+                                <td class="item-quantity">
+                                    {{ detail.quantity }}
+                                </td>
+
+                                <td class="item-price">
+                                    {{ "{:,.0f}".format(detail.subtotal or 0) }}đ
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </section>
+
+            <div class="invoice-line"></div>
+
+            {% set ns = namespace(total_quantity=0) %}
+
+            {% for order in bill.food_orders %}
                 {% for detail in order.order_details %}
-                {% set ns.qty = ns.qty + detail.quantity %}
-
-                <tr>
-                    <td class="col-name">
-                        {{ detail.dish.name }}
-                    </td>
-
-                    <td class="col-qty">
-                        {{ detail.quantity }}
-                    </td>
-
-                    <td class="col-price">
-                        {{ "{:,.0f}".format(detail.subtotal) }}đ
-                    </td>
-                </tr>
+                    {% set ns.total_quantity = ns.total_quantity + (detail.quantity or 0) %}
                 {% endfor %}
-                {% endfor %}
-                </tbody>
-            </table>
+            {% endfor %}
 
-            <hr>
+            <section class="invoice-total">
 
-            <div class="invoice-summary">
-                <div>
-                    <span>Tổng SL:</span>
-                    <b>{{ ns.qty }}</b>
+                <div class="total-quantity">
+                    <span>Tổng số lượng:</span>
+                    <strong>{{ ns.total_quantity }}</strong>
                 </div>
 
-                <div class="invoice-total">
-                    <span>Tổng tiền:</span>
-                    <b>{{ "{:,.0f}".format(bill.total) }}đ</b>
+                <div class="total-money">
+                    <span>Tổng tiền món ăn:</span>
+                    <strong>{{ "{:,.0f}".format(subtotal) }}đ</strong>
                 </div>
-            </div>
 
-            <hr class="invoice-dash">
+                <div class="total-money">
+                    <span>VAT (10%):</span>
+                    <strong>{{ "{:,.0f}".format(vat) }}đ</strong>
+                </div>
 
-            <div class="invoice-thanks">
-                <div class="invoice-note">
-                    <div class="note-title">KHIẾU NẠI &amp; HỖ TRỢ</div>
+                {% if discount > 0 %}
+                <div class="total-money discount-row">
+                    <span>Giảm giá (5%):</span>
+                    <strong>{{ "{:,.0f}".format(discount) }}đ</strong>
+                </div>
+                {% endif %}
+
+                <div class="invoice-line"></div>
+
+                <div class="total-money grand-total">
+                    <strong>TỔNG THANH TOÁN:</strong>
+                    <strong>{{ "{:,.0f}".format(grand_total) }}đ</strong>
+                </div>
+
+            </section>
+
+            <div class="invoice-dashed-line"></div>
+
+            <section class="invoice-thanks">
+
+                <div class="thanks-divider">
+                    <span></span>
+                    <b>✦</b>
+                    <span></span>
+                </div>
+
+                <h2>CẢM ƠN QUÝ KHÁCH</h2>
+
+                <p>Restaurant hẹn gặp lại!</p>
+
+            </section>
+
+            <section class="invoice-support">
+
+                <h3>KHIẾU NẠI &amp; HỖ TRỢ</h3>
+
+                <p>
                     Vui lòng giữ lại hóa đơn và liên hệ qua email
-                    <br>
-                    <span class="note-email">support@restaurant.com</span>
-                </div>
-                <div class="invoice-ornament">✦</div>
+                </p>
 
-                <div class="thanks-title">
-                    CẢM ƠN QUÝ KHÁCH
-                </div>
+                <a href="mailto:support@restaurant.com">
+                    support@restaurant.com
+                </a>
 
-                <div class="thanks-subtitle">
-                    Restaurant hẹn gặp lại!
-                </div>
-            </div>
+            </section>
 
         </article>
 
-        <!-- KHU VỰC THANH TOÁN RIÊNG -->
-        <section class="payment-panel">
+        <div class="invoice-actions">
 
-            <h3>PHƯƠNG THỨC THANH TOÁN</h3>
-
-            {% if bill.is_paid %}
-
-            <div class="payment-success">
-                <b>✓ THANH TOÁN THÀNH CÔNG</b>
-                <p>
-                    Phương thức:
-                    {{ bill.payment.method.name if bill.payment else '' }}
-                </p>
-                <p>
-                    {{ bill.paid_at.strftime('%d/%m/%Y %H:%M') }}
-                </p>
-            </div>
-
-            <button class="invoice-btn primary"
-                    type="button"
+            {% if not bill.is_paid %}
+            <button type="button"
+                    class="invoice-action-btn"
+                    id="showPayment">
+                THANH TOÁN
+            </button>
+            {% else %}
+            <button type="button"
+                    class="invoice-action-btn"
                     onclick="window.print()">
                 IN HÓA ĐƠN
             </button>
-
-            {% else %}
-
-            <div class="payment-options">
-
-                <button class="payment-option"
-                        type="button"
-                        data-method="CASH">
-                    <span>💵</span>
-                    <b>Tiền mặt</b>
-                </button>
-
-                <button class="payment-option"
-                        type="button"
-                        data-method="OR_CODE">
-                    <span>📱</span>
-                    <b>Quét QR</b>
-                </button>
-
-                <button class="payment-option"
-                        type="button"
-                        data-method="CREDIT_CARD">
-                    <span>💳</span>
-                    <b>Quẹt thẻ</b>
-                </button>
-
-            </div>
-
-            <div class="payment-description"
-                 id="paymentDescription">
-                Vui lòng chọn phương thức thanh toán.
-            </div>
-
-            <button type="button"
-                    class="confirm-payment"
-                    id="confirmPayment"
-                    disabled>
-                XÁC NHẬN THANH TOÁN
-            </button>
-
             {% endif %}
 
             <a href="{{ url_for('table') }}"
-               class="invoice-back">
-                ← Quay lại quản lý bàn
+               class="invoice-action-btn">
+                QUAY LẠI BÀN
             </a>
 
-        </section>
+        </div>
 
     </div>
 
+    {% if not bill.is_paid %}
+    <div class="payment-modal" id="paymentModal" hidden>
+
+        <div class="payment-overlay" id="paymentOverlay"></div>
+
+        <div class="payment-modal-content">
+
+            <button type="button"
+                    class="payment-close"
+                    id="closePayment">
+                &times;
+            </button>
+
+            <h3>THANH TOÁN HÓA ĐƠN</h3>
+
+
+            <div class="payment-total">
+                <span>Tổng thanh toán:</span>
+                <strong>
+                    {{ "{:,.0f}".format(grand_total) }}đ
+                </strong>
+            </div>
+
+            <div class="payment-breakdown">
+                <p>Tiền món ăn: {{ "{:,.0f}".format(subtotal) }}đ</p>
+                <p>VAT 10%: {{ "{:,.0f}".format(vat) }}đ</p>
+
+                {% if discount > 0 %}
+                <p class="discount-row">
+                    Giảm giá 5%: {{ "{:,.0f}".format(discount) }}đ
+                </p>
+                {% endif %}
+            </div>
+
+
+            <div class="payment-method-list">
+
+                <label class="payment-method">
+                    <input type="radio"
+                           name="payment_method"
+                           value="CASH"
+                           checked>
+                    <span>Tiền mặt</span>
+                </label>
+
+                <label class="payment-method">
+                    <input type="radio"
+                           name="payment_method"
+                           value="OR_CODE">
+                    <span>Quét mã QR</span>
+                </label>
+
+                <label class="payment-method">
+                    <input type="radio"
+                           name="payment_method"
+                           value="CREDIT_CARD">
+                    <span>Thẻ tín dụng</span>
+                </label>
+
+            </div>
+
+            <button type="button"
+                    class="payment-confirm-btn"
+                    id="confirmPayment"
+                    data-payment-url="{{ url_for('pay_bill', bill_id=bill.id) }}"
+                    data-redirect-url="{{ url_for('table') }}">
+                XÁC NHẬN THANH TOÁN
+            </button>
+
+            <button type="button"
+                    class="payment-cancel-btn"
+                    id="cancelPayment">
+                QUAY LẠI
+            </button>
+
+        </div>
+    </div>
+    {% endif %}
+
 </main>
 
-{% if not bill.is_paid %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-        const options = document.querySelectorAll(".payment-option");
-        const description = document.getElementById("paymentDescription");
-        const confirmButton = document.getElementById("confirmPayment");
-
-        let selectedMethod = null;
-
-        const messages = {
-            CASH: "Vui lòng nhận đủ tiền mặt từ khách hàng.",
-
-            OR_CODE: "Vui lòng yêu cầu khách quét mã QR và kiểm tra giao dịch.",
-
-            CREDIT_CARD: "Vui lòng kiểm tra giao dịch trên máy POS."
-        };
-
-        options.forEach(button => {
-
-            button.addEventListener("click", function () {
-
-                options.forEach(item => item.classList.remove("active"));
-
-                this.classList.add("active");
-
-                selectedMethod = this.dataset.method;
-
-                description.textContent = messages[selectedMethod];
-
-                confirmButton.disabled = false;
-            });
-        });
-
-        confirmButton.addEventListener("click", async function () {
-
-            if (!selectedMethod) return;
-
-            const confirmed = confirm(
-                "Bạn đã kiểm tra và xác nhận khách hàng thanh toán thành công?"
-            );
-
-            if (!confirmed) return;
-
-            confirmButton.disabled = true;
-            confirmButton.textContent = "ĐANG XỬ LÝ...";
-
-            try {
-
-                const response = await fetch(
-                    "{{ url_for('pay_bill', bill_id=bill.id) }}",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            method: selectedMethod
-                        })
-                    }
-                );
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message);
-                }
-
-                alert("Thanh toán thành công!");
-
-                window.location.reload();
-
-            } catch (error) {
-
-                alert(error.message || "Không thể thanh toán.");
-
-                confirmButton.disabled = false;
-                confirmButton.textContent = "XÁC NHẬN THANH TOÁN";
-            }
-        });
-    });
-</script>
-{% endif %}
+<script src="{{ url_for('static', filename='js/invoice.js') }}"></script>
 
 {% endblock %}

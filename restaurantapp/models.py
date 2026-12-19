@@ -23,19 +23,16 @@ class MethodPayment(MyEnum):
 class Status(MyEnum):
     PENDING = 1
     COOKING = 2
-    # DONE = 3
     READY = 3
     SERVED = 4
 
 class TableStatus(MyEnum):
     AVAILABLE = 1
     OCCUPIED = 2
-    LOCKED = 3
 
 class User(BaseModel, UserMixin):
     name = Column(String(50), nullable=False)
     username = Column(String(50), nullable=False, unique=True)
-    #password = Column(String(50), nullable=False)
     password = Column(String(255), nullable=False)
     user_role = Column(Enum(UserRole), default=UserRole.USER)
     staffs = relationship("Staff", backref="user", lazy=True)
@@ -67,10 +64,6 @@ class DiningTable(BaseModel):
     name = Column(String(10), nullable=False, unique=True)
     floor = Column(Integer, default=1)
     status = Column(Enum(TableStatus), default=TableStatus.AVAILABLE)
-    # is_available = Column(Boolean, default=True)
-
-    locked_by = Column(Integer, ForeignKey('user.id'), nullable=True)
-    locked_at = Column(DateTime, nullable=True)
 
     food_orders = relationship("FoodOrder", backref="dining_table", lazy=True)
     bills = relationship("Bill", backref="dining_table", lazy=True)
@@ -94,20 +87,12 @@ class FoodOrder(BaseModel):
     order_time = Column(DateTime, default=datetime.now, nullable=False)
 
     # Nhân viên được phân công phục vụ
-    assigned_waiter_id = Column(
-        Integer,
-        ForeignKey('user.id'),
-        nullable=True
-    )
+    assigned_waiter_id = Column(Integer, ForeignKey('user.id'), nullable=True)
 
     # Thời điểm nhân viên nhận phục vụ
-    claimed_at = Column(
-        DateTime,
-        nullable=True
-    )
+    claimed_at = Column(DateTime, nullable=True)
 
     order_details = relationship("OrderDetail", backref="food_order", lazy=True)
-    # bill = relationship("Bill", backref="food_order", lazy=True)
     bill = relationship("Bill", back_populates="food_orders")
     bill_id = Column(Integer, ForeignKey('bill.id'), nullable=True)
 
@@ -121,18 +106,9 @@ class OrderDetail(BaseModel):
 
     dish = relationship("Dish", backref="order_details")
 
-    # def __str__(self):
-    #     return self.order_id
     @property
     def subtotal(self):
         return self.unit_price * self.quantity
-
-# class Bill(BaseModel):
-#     staff_id = Column(Integer, ForeignKey('user.id'), nullable=False)
-#     order_id = Column(Integer, ForeignKey('food_order.id'), nullable=False)
-#     total = Column(Float, default=0)
-#     is_paid = Column(Boolean, default=False)
-#     payment = relationship("Payment", backref="bill", lazy=True)
 
 class Bill(BaseModel):
     staff_id = Column(Integer, ForeignKey('user.id'), nullable=False)
@@ -145,13 +121,11 @@ class Bill(BaseModel):
     paid_at = Column(DateTime, nullable=True)
 
     food_orders = relationship("FoodOrder", back_populates="bill", lazy=True)
-    payment = relationship("Payment", backref="bill", uselist=False, lazy=True, cascade="all, delete-orphan"
-    )
+    payment = relationship("Payment", backref="bill", uselist=False, lazy=True, cascade="all, delete-orphan")
 
 class Payment(BaseModel):
     bill_id = Column(Integer, ForeignKey('bill.id'), nullable=False, unique=True)
     method = Column(Enum(MethodPayment), default=MethodPayment.CASH)
-
     paid_at = Column(DateTime, default=datetime.now, nullable=False)
 
 

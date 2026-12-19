@@ -4,7 +4,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/order_management.css') }}">
+      href="{{ url_for('static', filename='css/kitchen_orders.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -12,38 +12,43 @@
 <main class="orders-page">
 
     <section class="orders-section">
-
-        <!-- ORDER TABS -->
         <div class="order-tabs">
 
-            <button type="button"
-                    class="order-tab active"
-                    data-tab="new">
+            <div class="order-tabs-left">
 
-                <span>Đơn mới</span>
+                <button type="button"
+                        class="order-tab active"
+                        data-tab="new">
 
-                <span class="tab-count" id="newTabCount">
-                    {{ new_orders|length }}
-                </span>
+                    <span>Đơn mới</span>
 
-            </button>
+                    <span class="tab-count" id="newTabCount">
+                {{ new_orders|length }}
+            </span>
 
-            <button type="button"
-                    class="order-tab"
-                    data-tab="completed">
+                </button>
 
-                <span>Đơn sẳn sàng phục vụ</span>
+                <button type="button"
+                        class="order-tab"
+                        data-tab="completed">
 
-                <span class="tab-count" id="completedTabCount">
-                    {{ completed_orders|length }}
-                </span>
+                    <span>Đơn sẵn sàng phục vụ</span>
 
-            </button>
+                    <span class="tab-count" id="completedTabCount">
+                {{ completed_orders|length }}
+            </span>
+
+                </button>
+
+            </div>
+
+            <a href="{{ url_for('logout_my_user') }}" class="logout-btn">
+                <span class="logout-icon">↪</span>
+                Đăng xuất
+            </a>
 
         </div>
 
-
-        <!-- TABLE HEADER -->
         <div class="order-table-header">
 
             <div>Số bàn</div>
@@ -53,8 +58,6 @@
 
         </div>
 
-
-        <!-- NEW ORDERS -->
         <div class="order-list" id="newOrders">
 
             {% for order in new_orders %}
@@ -62,7 +65,6 @@
             <article class="order-card"
                      data-order-id="{{ order.id }}">
 
-                <!-- TABLE INFORMATION -->
                 <div class="order-table">
 
                     <h3>{{ order.dining_table.name }}</h3>
@@ -73,8 +75,6 @@
 
                 </div>
 
-
-                <!-- FOOD LIST -->
                 <div class="order-foods">
 
                     {% for detail in order.order_details %}
@@ -95,8 +95,6 @@
 
                 </div>
 
-
-                <!-- QUANTITY LIST -->
                 <div class="order-quantities">
 
                     {% for detail in order.order_details %}
@@ -109,8 +107,6 @@
 
                 </div>
 
-
-                <!-- NOTES -->
                 <div class="order-notes">
 
                     {% for detail in order.order_details %}
@@ -123,8 +119,6 @@
 
                 </div>
 
-
-                <!-- ORDER ACTIONS -->
                 <div class="order-actions">
 
                     <button type="button"
@@ -155,8 +149,6 @@
 
         </div>
 
-
-        <!-- COMPLETED ORDERS -->
         <div class="order-list hidden" id="completedOrders">
 
             {% for order in completed_orders %}
@@ -164,7 +156,6 @@
             <article class="order-card completed-card"
                      data-order-id="{{ order.id }}">
 
-                <!-- TABLE INFORMATION -->
                 <div class="order-table">
 
                     <h3>{{ order.dining_table.name }}</h3>
@@ -175,8 +166,6 @@
 
                 </div>
 
-
-                <!-- FOOD LIST -->
                 <div class="order-foods">
 
                     {% for detail in order.order_details %}
@@ -197,8 +186,6 @@
 
                 </div>
 
-
-                <!-- QUANTITY LIST -->
                 <div class="order-quantities">
 
                     {% for detail in order.order_details %}
@@ -211,8 +198,6 @@
 
                 </div>
 
-
-                <!-- NOTES -->
                 <div class="order-notes">
 
                     {% for detail in order.order_details %}
@@ -225,8 +210,6 @@
 
                 </div>
 
-
-                <!-- COMPLETED STATUS -->
                 <div class="order-actions">
 
                     <span class="completed-label">
@@ -255,5 +238,7 @@
 
 </main>
 
-<script src="{{ url_for('static', filename='js/order_management.js') }}"></script>>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/kitchen_orders.js') }}"></script>>
+
 {% endblock %}

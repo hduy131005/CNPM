@@ -13,14 +13,58 @@
 
     <section class="checkout-container">
 
-        <div class="checkout-items" id="checkoutItems">
-            <!-- Danh sách món được render bằng JavaScript -->
+
+        <div class="checkout-items" id="checkoutItems"
+             data-table-id="{{ table_id }}">
+
+            {% for item in cart %}
+            <div class="checkout-item"
+                 data-dish-id="{{ item.dish.id }}"
+                 data-price="{{ item.dish.price }}"
+                 data-note="{{ item.note }}">
+
+                <div class="item-info">
+                    <div class="item-heading">
+                        <strong>{{ item.dish.name }}</strong>
+                    </div>
+
+                    <p class="item-price">
+                        {{ "{:,.0f}".format(item.dish.price) }}đ
+                    </p>
+
+                    {% if item.note %}
+                    <p class="item-note">
+                        Ghi chú: {{ item.note }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="quantity-control">
+                    <button type="button"
+                            class="quantity-btn decrease-btn">−
+                    </button>
+
+                    <span class="item-quantity">{{ item.quantity }}</span>
+
+                    <button type="button"
+                            class="quantity-btn increase-btn">+
+                    </button>
+                </div>
+
+            </div>
+            {% else %}
+            <p class="empty-order">Giỏ hàng đang trống!</p>
+            {% endfor %}
+
         </div>
+
 
         <div class="checkout-bottom">
             <div class="total-row">
                 <span>Tổng cộng</span>
-                <strong id="totalPrice">0đ</strong>
+                <strong id="totalPrice">
+                    {{ "{:,.0f}".format(total_price) }}đ
+                </strong>
             </div>
 
             <div class="checkout-actions">
@@ -28,18 +72,20 @@
                     Quay lại
                 </button>
 
-                <button type="button" class="pay-btn" id="payBtn">
-                    Xác nhận
+                <button type="button" class="pay-btn" id="payBtn"
+                        {% if not cart %}disabled{% endif %}>
+                    Xác nhận đơn hàng
                 </button>
             </div>
         </div>
+
 
     </section>
 
 </main>
 
-<!-- Hộp thoại xác nhận -->
 <div class="modal-overlay" id="confirmModal" hidden>
+
     <div class="confirm-modal">
 
         <p id="confirmMessage">
@@ -47,6 +93,7 @@
         </p>
 
         <div class="modal-actions">
+
             <button type="button" id="cancelPayBtn">
                 Không
             </button>
@@ -54,9 +101,11 @@
             <button type="button" id="confirmPayBtn">
                 Xác nhận
             </button>
+
         </div>
 
     </div>
+
 </div>
 
 <script src="{{ url_for('static', filename='js/order.js') }}"></script>

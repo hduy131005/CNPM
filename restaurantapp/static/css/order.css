@@ -1,12 +1,7 @@
-
-/* =====================================
-   CHECKOUT PAGE
-===================================== */
-
 .checkout-page {
     width: 100%;
     min-height: calc(100vh - var(--navbar-height, 0px));
-    padding: 24px 5%;
+    padding: 30px 5%;
     display: flex;
     justify-content: center;
     background: var(--bg);
@@ -16,19 +11,14 @@
     width: 100%;
     max-width: 1000px;
     min-height: 650px;
-    padding: 30px 35px;
-
+    padding: 32px 38px;
     display: flex;
     flex-direction: column;
-
     background: var(--card);
-    border: 1px solid var(--ink);
-    border-radius: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
-
-/* =====================================
-   DANH SÁCH MÓN
-===================================== */
 
 .checkout-items {
     flex: 1;
@@ -38,9 +28,8 @@
 .checkout-item {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
-
+    align-items: center;
+    gap: 25px;
     padding: 22px 0;
     border-bottom: 1px solid var(--line);
 }
@@ -52,80 +41,87 @@
 
 .item-heading {
     display: flex;
-    align-items: baseline;
-    gap: 14px;
-
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--ink);
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 20px;
-    font-weight: 400;
-}
-
-.item-quantity {
-    color: var(--muted);
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 17px;
-    font-weight: 400;
-    white-space: nowrap;
+    font-size: 19px;
+    font-weight: 600;
 }
 
 .item-heading strong {
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 700;
+    font-weight: 600;
 }
+
 .item-price {
-    margin-top: 5px;
+    margin-top: 7px;
     color: var(--menu-accent, #a18135);
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 600;
 }
 
 .item-note {
-    margin-top: 3px;
-    margin-bottom: 0;
+    margin: 5px 0 0;
     color: var(--muted);
-    font-size: 15px;
-    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.remove-btn {
-    width: 42px;
-    height: 42px;
+.quantity-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
     flex-shrink: 0;
+}
 
-    border: 1px solid var(--ink);
-    border-radius: 50%;
-    background: transparent;
-
+.quantity-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
     color: var(--ink);
-    font-size: 25px;
-    line-height: 1;
-
+    font-size: 20px;
+    cursor: pointer;
     transition: var(--transition);
 }
 
-.remove-btn:hover {
+.quantity-btn:hover {
     background: var(--ink);
     color: white;
 }
 
-/* =====================================
-   EMPTY ORDER
-===================================== */
+.quantity-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
-.empty-order {
-    padding: 40px 0;
-    color: var(--muted);
+.item-quantity {
+    min-width: 24px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
     text-align: center;
 }
 
-/* =====================================
-   TỔNG TIỀN
-===================================== */
+.empty-order {
+    padding: 60px 15px;
+    color: var(--muted);
+    font-size: 16px;
+    text-align: center;
+}
 
 .checkout-bottom {
     margin-top: auto;
     padding-top: 25px;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line);
 }
 
 .total-row {
@@ -133,37 +129,32 @@
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    margin-bottom: 24px;
-
+    margin-bottom: 25px;
     color: var(--muted);
-    font-size: 17px;
+    font-size: 16px;
 }
 
 .total-row strong {
     color: var(--menu-accent, #a18135);
-    font-size: 25px;
-    font-weight: 500;
+    font-size: 26px;
+    font-weight: 700;
 }
-
-/* =====================================
-   BUTTONS
-===================================== */
 
 .checkout-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    gap: 18px;
 }
 
 .back-btn,
 .pay-btn {
-    min-height: 65px;
+    min-height: 56px;
     padding: 12px 20px;
-
     border: 1px solid var(--ink);
     border-radius: 10px;
-
-    font-size: 17px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
     transition: var(--transition);
 }
 
@@ -178,33 +169,30 @@
 
 .pay-btn {
     background: var(--ink);
-    color: white;
+    color: #fff;
 }
 
 .pay-btn:hover {
     background: #59432e;
+    border-color: #59432e;
 }
 
+.back-btn:disabled,
 .pay-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* =====================================
-   CONFIRM MODAL
-===================================== */
-
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 2000;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     padding: 20px;
-    background: rgba(30, 25, 20, 0.32);
+    background: rgba(30, 25, 20, 0.45);
+    backdrop-filter: blur(3px);
 }
 
 .modal-overlay[hidden] {
@@ -213,43 +201,42 @@
 
 .confirm-modal {
     width: 100%;
-    max-width: 450px;
+    max-width: 440px;
     padding: 30px;
-
     background: var(--card);
-    border: 1px solid var(--ink);
-    border-radius: 20px;
-
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    animation: modalAppear 0.2s ease;
 }
 
 .confirm-modal p {
     margin-bottom: 25px;
-
     color: var(--ink);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.6;
+    text-align: center;
 }
 
 .modal-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 14px;
 }
 
 .modal-actions button {
-    min-height: 65px;
+    min-height: 52px;
     padding: 12px;
-
     border: 1px solid var(--ink);
     border-radius: 10px;
-
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
     transition: var(--transition);
 }
 
 #cancelPayBtn {
-    background: white;
+    background: transparent;
     color: var(--ink);
 }
 
@@ -259,16 +246,40 @@
 
 #confirmPayBtn {
     background: var(--ink);
-    color: white;
+    color: #fff;
 }
 
 #confirmPayBtn:hover {
     background: #59432e;
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
+#confirmPayBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .checkout-page {
+        padding: 20px 16px;
+    }
+
+    .checkout-container {
+        min-height: 600px;
+        padding: 25px 22px;
+    }
+}
 
 @media (max-width: 600px) {
     .checkout-page {
@@ -276,22 +287,50 @@
     }
 
     .checkout-container {
-        min-height: 600px;
+        min-height: 550px;
         padding: 20px 16px;
         border-radius: 12px;
     }
 
     .checkout-item {
+        gap: 12px;
         padding: 18px 0;
     }
 
     .item-heading {
-        font-size: 17px;
-        gap: 9px;
+        gap: 8px;
+        font-size: 16px;
     }
 
     .item-price {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .item-note {
+        font-size: 13px;
+    }
+
+    .quantity-control {
+        gap: 7px;
+    }
+
+    .quantity-btn {
+        width: 31px;
+        height: 31px;
+        font-size: 18px;
+    }
+
+    .item-quantity {
+        min-width: 18px;
+        font-size: 14px;
+    }
+
+    .total-row {
+        font-size: 15px;
+    }
+
+    .total-row strong {
+        font-size: 22px;
     }
 
     .checkout-actions {
@@ -301,11 +340,15 @@
 
     .back-btn,
     .pay-btn {
-        min-height: 55px;
+        min-height: 50px;
     }
 
     .confirm-modal {
         padding: 24px 18px;
+    }
+
+    .confirm-modal p {
+        font-size: 15px;
     }
 
     .modal-actions {
@@ -313,7 +356,7 @@
     }
 
     .modal-actions button {
-        min-height: 55px;
+        min-height: 48px;
         font-size: 14px;
     }
 }
