@@ -1,0 +1,87 @@
+{% extends 'admin/master.html' %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stats.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard">
+    <section class="stats-cards">
+        <div class="stats-card">
+            <span class="stats-label">Tổng tiền hôm nay</span>
+            <h2>{{ today_revenue | default(0)}}</h2>
+        </div>
+        <div class="stats-card">
+            <span class="stats-label">So với hôm qua</span>
+            <h2 class="{{ 'stats-down' if revenue_change_negative else 'stats-up' }}">
+                {% if revenue_change is not none %}
+                    {{ '▼' if revenue_change_negative else '▲' }} {{ revenue_change }}%
+                {% else %}
+                    Chưa có dữ liệu
+                {% endif %}
+            </h2>
+            <span class="stats-note">Hôm qua: {{ yesterday_revenue }}</span>
+        </div>
+        <div class="stats-card">
+            <span class="stats-label">Số hóa đơn hôm nay</span>
+            <h2>{{ today_orders }}</h2>
+        </div>
+        <div class="stats-card">
+            <span class="stats-label">Trung bình trên hóa đơn</span>
+            <h2>{{ average_order }}</h2>
+        </div>
+    </section>
+
+    <section class="dashboard-content">
+        <div class="revenue-section">
+            <div class="revenue-header">
+                <div class="revenue-total">
+                    <span class="stats-label">Tổng doanh thu theo khoảng thời gian</span>
+                    <h2>{{ total_revenue }}</h2>
+                </div>
+                <form class="date-filter" method="GET">
+                    <input type="date" name="start_date" id="startDate" value="{{ start_date }}">
+                    <span>–</span>
+                    <input type="date" name="end_date" id="endDate" value="{{ end_date }}">
+                    <input type="hidden" name="food_period" value="{{ food_period }}">
+                    <button type="submit">Lọc</button>
+                </form>
+            </div>
+            <div class="revenue-chart">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="food-section">
+            <div class="food-header">
+                <h3>Cơ cấu món bán</h3>
+                <form method="GET">
+                    <input type="hidden" name="start_date" value="{{ start_date }}">
+                    <input type="hidden" name="end_date" value="{{ end_date }}">
+                    <select name="food_period" id="foodPeriod" onchange="this.form.submit()">
+                        <option value="week" {% if food_period == 'week' %}selected{% endif %}>Tuần này</option>
+                        <option value="month" {% if food_period == 'month' %}selected{% endif %}>Tháng này</option>
+                        <option value="year" {% if food_period == 'year' %}selected{% endif %}>Năm nay</option>
+                    </select>
+                </form>
+            </div>
+            <div class="food-chart">
+                <canvas id="foodChart"></canvas>
+            </div>
+            <div class="food-legend" id="foodLegend"></div>
+        </div>
+    </section>
+</div>
+
+<script id="dashboardData" type="application/json">
+{
+    "revenue": {{ revenue_data | tojson }},
+    "revenueLabels": {{ revenue_labels | tojson }},
+    "foodNames": {{ food_names | tojson }},
+    "foodValues": {{ food_values | tojson }}
+}
+</script>
+<script src="{{ url_for('static', filename='js/stats.js') }}"></script>
+{% endblock %}

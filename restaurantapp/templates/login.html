@@ -20,7 +20,9 @@
                    autocomplete="current-password" required>
         </div>
 
-        <p class="error" id="error" role="alert"></p>
+        {%if err_msg%}
+            <div style="color: red">{{err_msg}}</div>
+        {%endif%}
 
         <button type="submit" id="submitBtn">Đăng nhập</button>
     </form>
