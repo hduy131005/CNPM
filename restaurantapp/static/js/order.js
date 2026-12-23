@@ -1,318 +1,225 @@
+document.addEventListener("DOMContentLoaded", function () {
 
-// =====================================
-// DOM ELEMENTS
-// =====================================
+    const checkoutItems = document.getElementById("checkoutItems");
+    const totalPrice = document.getElementById("totalPrice");
 
-const itemsContainer = document.getElementById("checkoutItems");
-const totalPriceElement = document.getElementById("totalPrice");
+    const confirmModal = document.getElementById("confirmModal");
+    const payBtn = document.getElementById("payBtn");
+    const backBtn = document.getElementById("backBtn");
+    const cancelPayBtn = document.getElementById("cancelPayBtn");
+    const confirmPayBtn = document.getElementById("confirmPayBtn");
 
-const confirmModal = document.getElementById("confirmModal");
-const confirmMessage = document.getElementById("confirmMessage");
+    let isUpdatingCart = false;
+    let isSubmittingOrder = false;
 
-const backBtn = document.getElementById("backBtn");
-const payBtn = document.getElementById("payBtn");
-const cancelPayBtn = document.getElementById("cancelPayBtn");
-const confirmPayBtn = document.getElementById("confirmPayBtn");
+    // =====================================
+    // FORMAT PRICE
+    // =====================================
 
-
-// =====================================
-// LẤY DỮ LIỆU ĐƠN HÀNG
-// =====================================
-
-// Lấy dữ liệu từ sessionStorage
-const checkoutData = JSON.parse(
-    sessionStorage.getItem("checkoutData") || "null"
-);
-
-// Danh sách món ăn
-let order = checkoutData?.items || [];
-
-
-// =====================================
-// FORMAT GIÁ TIỀN
-// =====================================
-
-function formatPrice(price) {
-    return Number(price).toLocaleString("vi-VN") + "đ";
-}
-
-
-// =====================================
-// TÍNH TOÁN ĐƠN HÀNG
-// =====================================
-
-// Tổng số lượng món
-function getTotalQuantity() {
-    return order.reduce((total, item) => {
-        return total + Number(item.quantity);
-    }, 0);
-}
-
-// Tổng tiền
-function getTotalPrice() {
-    return order.reduce((total, item) => {
-        return total + Number(item.price) * Number(item.quantity);
-    }, 0);
-}
-
-
-// =====================================
-// HIỂN THỊ DANH SÁCH MÓN
-// =====================================
-
-function renderOrder() {
-    itemsContainer.innerHTML = "";
-
-    // Kiểm tra đơn hàng trống
-    if (order.length === 0) {
-        itemsContainer.innerHTML = `
-            <p class="empty-order">
-                Chưa có món ăn nào trong đơn hàng.
-            </p>
-        `;
-
-        totalPriceElement.textContent = "0đ";
-        payBtn.disabled = true;
-
-        return;
+    function formatPrice(price) {
+        return Number(price).toLocaleString("vi-VN") + "đ";
     }
 
-    payBtn.disabled = false;
+    // =====================================
+    // UPDATE TOTAL
+    // =====================================
 
-    order.forEach((item, index) => {
+   function updateTotal() {
+        let total = 0;
 
-        // Khung món ăn
-        const row = document.createElement("div");
-        row.className = "checkout-item";
+        document.querySelectorAll(".checkout-item").forEach(item => {
+            const price = Number(item.dataset.price);
+            const quantity = Number(
+                item.querySelector(".item-quantity").textContent
+            );
 
-        // Thông tin món
-        const info = document.createElement("div");
-        info.className = "item-info";
-
-        // Tên món và số lượng
-        const heading = document.createElement("div");
-        heading.className = "item-heading";
-
-        const quantity = document.createElement("span");
-        quantity.className = "item-quantity";
-        quantity.textContent = `${item.quantity} x`;
-
-        const name = document.createElement("strong");
-        name.textContent = item.name;
-
-        heading.append(quantity, name);
-
-        // Thành tiền
-        const price = document.createElement("div");
-        price.className = "item-price";
-        price.textContent = formatPrice(
-            item.price * item.quantity
-        );
-
-        // Ghi chú
-        const note = document.createElement("p");
-        note.className = "item-note";
-        note.textContent = `Ghi chú: ${item.note || ""}`;
-
-        info.append(heading, price, note);
-
-        // Nút giảm số lượng
-        const removeBtn = document.createElement("button");
-        removeBtn.className = "remove-btn";
-        removeBtn.type = "button";
-        removeBtn.textContent = "−";
-
-        removeBtn.setAttribute(
-            "aria-label",
-            `Giảm số lượng ${item.name}`
-        );
-
-        removeBtn.addEventListener("click", () => {
-            decreaseQuantity(index);
+            total += price * quantity;
         });
 
-        row.append(info, removeBtn);
-
-        itemsContainer.appendChild(row);
-    });
-
-    // Cập nhật tổng tiền
-    totalPriceElement.textContent = formatPrice(
-        getTotalPrice()
-    );
-}
-
-
-// =====================================
-// GIẢM SỐ LƯỢNG MÓN
-// =====================================
-
-function decreaseQuantity(index) {
-
-    // Giảm một món
-    order[index].quantity--;
-
-    // Nếu số lượng bằng 0 thì xóa món
-    if (order[index].quantity <= 0) {
-        order.splice(index, 1);
+        totalPrice.textContent = formatPrice(total);
     }
 
-    // Lưu và cập nhật giao diện
-    saveOrder();
-    renderOrder();
-}
+    // =====================================
+    // GET CART DATA
+    // =====================================
 
+    function getCartData() {
+        const items = [];
 
-// =====================================
-// LƯU ĐƠN HÀNG
-// =====================================
+        document.querySelectorAll(".checkout-item").forEach(item => {
+            items.push({
+                id: Number(item.dataset.dishId),
+                quantity: Number(
+                    item.querySelector(".item-quantity").textContent
+                ),
+                note: item.dataset.note || ""
+            });
+        });
 
-function saveOrder() {
-
-    // Cập nhật lại dữ liệu đơn hàng
-    checkoutData.items = order;
-
-    checkoutData.total = getTotalPrice();
-
-    checkoutData.totalQuantity = getTotalQuantity();
-
-    // Lưu vào sessionStorage
-    sessionStorage.setItem(
-        "checkoutData",
-        JSON.stringify(checkoutData)
-    );
-}
-
-
-// =====================================
-// QUAY LẠI TRANG MENU
-// =====================================
-
-backBtn.addEventListener("click", () => {
-    window.history.back();
-});
-
-
-// =====================================
-// MỞ HỘP THOẠI XÁC NHẬN
-// =====================================
-
-payBtn.addEventListener("click", () => {
-
-    if (order.length === 0) {
-        return;
+        return items;
     }
 
-    const quantity = getTotalQuantity();
-    const total = formatPrice(getTotalPrice());
+    // =====================================
+    // SAVE CART TO FLASK SESSION
+    // =====================================
 
-    confirmMessage.textContent =
-        `Xác nhận đặt ${quantity} món, tổng cộng ${total}?`;
+    async function saveCart() {
+        const items = getCartData();
 
-    confirmModal.hidden = false;
-});
+        const params = new URLSearchParams(window.location.search);
+        const tableId = params.get("table_id") || checkoutItems.dataset.tableId;
 
-
-// =====================================
-// ĐÓNG HỘP THOẠI
-// =====================================
-
-cancelPayBtn.addEventListener("click", () => {
-    confirmModal.hidden = true;
-});
-
-
-
-// XÁC NHẬN ĐƠN HÀNG VÀ LƯU DATABASE
-
-confirmPayBtn.addEventListener("click", async () => {
-
-    if (!checkoutData || order.length === 0) {
-        alert("Không có dữ liệu đơn hàng!");
-        return;
-    }
-
-    const tableId = checkoutData.tableId;
-
-    if (!tableId) {
-        alert("Không tìm thấy thông tin bàn!");
-        return;
-    }
-
-    const finalOrder = {
-        tableId: Number(tableId),
-
-        items: order.map(item => ({
-            id: Number(item.id),
-            quantity: Number(item.quantity),
-            note: item.note || ""
-        }))
-    };
-
-    confirmPayBtn.disabled = true;
-    confirmPayBtn.textContent = "Đang lưu...";
-
-    try {
-        const response = await fetch("/api/orders", {
+        const response = await fetch("/api/carts", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(finalOrder)
+            body: JSON.stringify({
+                tableId: tableId,
+                items: items
+            })
         });
 
-        const result = await response.json();
+        const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.message || "Không thể lưu đơn hàng!"
-            );
+            throw new Error(data.message || "Không thể cập nhật giỏ hàng!");
         }
 
-        // Xóa dữ liệu tạm sau khi lưu thành công
-        sessionStorage.removeItem("checkoutData");
-
-        alert(
-            `Đã xác nhận đơn hàng #${result.order_id} thành công!`
-        );
-
-        // Chuyển về trang quản lý bàn
-        window.location.href = "/table";
-
-    } catch (error) {
-        alert(error.message);
-
-        confirmPayBtn.disabled = false;
-        confirmPayBtn.textContent = "Xác nhận";
+        return data;
     }
-});
 
-// =====================================
-// ĐÓNG MODAL KHI BẤM RA NGOÀI
-// =====================================
+    // =====================================
+    // INCREASE / DECREASE QUANTITY
+    // =====================================
 
-confirmModal.addEventListener("click", (event) => {
+    checkoutItems.addEventListener("click", async function (event) {
 
-    if (event.target === confirmModal) {
+        const button = event.target.closest(".quantity-btn");
+
+        if (!button || isUpdatingCart || isSubmittingOrder) {
+            return;
+        }
+
+        const item = button.closest(".checkout-item");
+        const quantityElement = item.querySelector(".item-quantity");
+
+        const oldQuantity = Number(quantityElement.textContent);
+        let newQuantity = oldQuantity;
+
+        if (button.classList.contains("increase-btn")) {
+            newQuantity++;
+        }
+
+        if (button.classList.contains("decrease-btn")) {
+            newQuantity = Math.max(1, newQuantity - 1);
+        }
+
+        if (newQuantity === oldQuantity) {
+            return;
+        }
+
+        quantityElement.textContent = newQuantity;
+        updateTotal();
+
+        isUpdatingCart = true;
+
+        const buttons = checkoutItems.querySelectorAll(".quantity-btn");
+        buttons.forEach(btn => btn.disabled = true);
+
+        try {
+            await saveCart();
+        } catch (error) {
+            quantityElement.textContent = oldQuantity;
+            updateTotal();
+
+            alert(error.message);
+            console.error("Lỗi cập nhật giỏ hàng:", error);
+        } finally {
+            isUpdatingCart = false;
+            buttons.forEach(btn => btn.disabled = false);
+        }
+    });
+
+    // =====================================
+    // INITIAL TOTAL
+    // =====================================
+
+    updateTotal();
+
+    // =====================================
+    // BACK BUTTON
+    // =====================================
+
+    backBtn.addEventListener("click", function () {
+        window.history.back();
+    });
+
+    // =====================================
+    // OPEN CONFIRM MODAL
+    // =====================================
+
+    payBtn.addEventListener("click", function () {
+        if (isUpdatingCart) return;
+
+        if (getCartData().length === 0) {
+            alert("Giỏ hàng đang trống!");
+            return;
+        }
+
+        confirmModal.hidden = false;
+    });
+
+    // =====================================
+    // CLOSE CONFIRM MODAL
+    // =====================================
+
+    cancelPayBtn.addEventListener("click", function () {
         confirmModal.hidden = true;
-    }
+    });
+
+    // =====================================
+    // CONFIRM ORDER
+    // =====================================
+
+    confirmPayBtn.addEventListener("click", async function () {
+
+        if (isUpdatingCart || isSubmittingOrder) {
+            return;
+        }
+
+        try {
+            isSubmittingOrder = true;
+            confirmPayBtn.disabled = true;
+
+            // Đảm bảo giỏ hàng mới nhất đã được lưu
+            await saveCart();
+
+            const response = await fetch("/api/orders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Đặt hàng thất bại!");
+            }
+
+            alert(data.message || "Xác nhận đơn hàng thành công!");
+
+            window.location.href = "/table";
+
+        } catch (error) {
+            alert(error.message || "Không thể kết nối đến máy chủ!");
+            console.error("Lỗi xác nhận đơn hàng:", error);
+
+        } finally {
+            isSubmittingOrder = false;
+            confirmPayBtn.disabled = false;
+        }
+    });
 
 });
-
-
-// =====================================
-// KHỞI TẠO TRANG
-// =====================================
-
-if (!checkoutData || order.length === 0) {
-    itemsContainer.innerHTML = `
-        <p class="empty-order">
-            Chưa có dữ liệu đơn hàng.
-        </p>
-    `;
-
-    totalPriceElement.textContent = "0đ";
-    payBtn.disabled = true;
-} else {
-    renderOrder();
-}

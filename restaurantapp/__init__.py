@@ -13,9 +13,10 @@ db = SQLAlchemy(app=app)
 login = LoginManager(app)
 login.init_app(app)
 
-login.login_view = "login"
+login.login_view = "login_page"
 
 socketio = SocketIO(
     app,
-    cors_allowed_origins=[]
+    cors_allowed_origins="*",
+    async_mode="threading"
 )

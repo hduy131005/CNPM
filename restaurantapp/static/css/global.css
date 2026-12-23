@@ -1,13 +1,8 @@
 @import url("https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css");
 
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap");
-
-/* =====================================
-   GLOBAL VARIABLES
-===================================== */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap");
 
 :root {
-    /* COLORS */
     --bg: #faf2e4;
     --card: #ffffff;
     --ink: #3b2a1c;
@@ -15,32 +10,23 @@
     --line: #e4dccb;
     --error: #b3261e;
 
-    /* STATUS COLORS */
     --available: #438458;
     --available-bg: #e9f4ec;
-
     --occupied: #bc6655;
     --occupied-bg: #f9eae6;
-
     --reserved: #a18a43;
     --reserved-bg: #f5f0df;
 
-    /* FONTS */
     --serif: "Libre Caslon Text", Georgia, "Times New Roman", serif;
     --mono: "IBM Plex Mono", "Courier New", monospace;
 
-    /* COMMON */
     --radius: 8px;
     --transition: 0.25s ease;
 }
 
-/* =====================================
-   RESET
-===================================== */
-
 * {
-    -webkit-font-smoothing: antialiased;
     box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
 }
 
 html,
@@ -95,10 +81,6 @@ h4,
 p {
     margin-top: 0;
 }
-
-/* =====================================
-   ACCESSIBILITY
-===================================== */
 
 @media (prefers-reduced-motion: reduce) {
     *,

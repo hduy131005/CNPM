@@ -12,19 +12,19 @@ def create_tables():
     """Khởi tạo dữ liệu bàn ăn."""
 
     tables = [
-        {"name": "Table 01", "floor": 1, "status": TableStatus.AVAILABLE},
-        {"name": "Table 02", "floor": 1, "status": TableStatus.OCCUPIED},
-        {"name": "Table 03", "floor": 1, "status": TableStatus.AVAILABLE},
-        {"name": "Table 04", "floor": 1, "status": TableStatus.AVAILABLE},
-        {"name": "Table 05", "floor": 1, "status": TableStatus.OCCUPIED},
-        {"name": "Table 06", "floor": 1, "status": TableStatus.AVAILABLE},
+        {"name": "Table 01", "floor": 1},
+        {"name": "Table 02", "floor": 1},
+        {"name": "Table 03", "floor": 1},
+        {"name": "Table 04", "floor": 1},
+        {"name": "Table 05", "floor": 1},
+        {"name": "Table 06", "floor": 1},
 
-        {"name": "Table 07", "floor": 2, "status": TableStatus.OCCUPIED},
-        {"name": "Table 08", "floor": 2, "status": TableStatus.AVAILABLE},
-        {"name": "Table 09", "floor": 2, "status": TableStatus.AVAILABLE},
-        {"name": "Table 10", "floor": 2, "status": TableStatus.OCCUPIED},
-        {"name": "Table 11", "floor": 2, "status": TableStatus.AVAILABLE},
-        {"name": "Table 12", "floor": 2, "status": TableStatus.OCCUPIED},
+        {"name": "Table 07", "floor": 2},
+        {"name": "Table 08", "floor": 2},
+        {"name": "Table 09", "floor": 2},
+        {"name": "Table 10", "floor": 2},
+        {"name": "Table 11", "floor": 2},
+        {"name": "Table 12", "floor": 2},
     ]
 
     added = 0
@@ -38,16 +38,21 @@ def create_tables():
             table = DiningTable(
                 name=item["name"],
                 floor=item["floor"],
-                status=item["status"],
+                status=TableStatus.AVAILABLE,
                 active=True
             )
 
             db.session.add(table)
             added += 1
 
+        else:
+            # Đưa tất cả bàn về trạng thái trống
+            existing_table.status = TableStatus.AVAILABLE
+
     db.session.commit()
 
     print(f"Đã thêm {added} bàn mới.")
+    print("Tất cả bàn hiện tại đều ở trạng thái AVAILABLE.")
 
 
 def create_menu():
@@ -86,30 +91,123 @@ def create_menu():
         category_dict[name] = category
 
     dishes = [
-        {"name": "Gỏi cuốn tôm thịt", "price": 85000, "category": "Khai vị"},
-        {"name": "Súp cua", "price": 65000, "category": "Khai vị"},
-        {"name": "Salad cá hồi", "price": 120000, "category": "Khai vị"},
+        # KHAI VỊ
+        {
+            "name": "Gỏi cuốn tôm thịt",
+            "price": 85000,
+            "category": "Khai vị",
+            "image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?w=800"
+        },
+        {
+            "name": "Súp cua",
+            "price": 65000,
+            "category": "Khai vị",
+            "image_url": "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800"
+        },
+        {
+            "name": "Salad cá hồi",
+            "price": 120000,
+            "category": "Khai vị",
+            "image_url": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800"
+        },
 
-        {"name": "Bò bít tết", "price": 320000, "category": "Món chính"},
-        {"name": "Cơm chiên hải sản", "price": 150000, "category": "Món chính"},
-        {"name": "Mì Ý bò bằm", "price": 180000, "category": "Món chính"},
+        # MÓN CHÍNH
+        {
+            "name": "Bò bít tết",
+            "price": 320000,
+            "category": "Món chính",
+            "image_url": "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800"
+        },
+        {
+            "name": "Cơm chiên hải sản",
+            "price": 150000,
+            "category": "Món chính",
+            "image_url": "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800"
+        },
+        {
+            "name": "Mì Ý bò bằm",
+            "price": 180000,
+            "category": "Món chính",
+            "image_url": "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=800"
+        },
 
-        {"name": "Tôm hùm nướng", "price": 890000, "category": "Hải sản"},
-        {"name": "Cua rang me", "price": 450000, "category": "Hải sản"},
+        # HẢI SẢN
+        {
+            "name": "Tôm hùm nướng",
+            "price": 890000,
+            "category": "Hải sản",
+            "image_url": "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800"
+        },
+        {
+            "name": "Cua rang me",
+            "price": 450000,
+            "category": "Hải sản",
+            "image_url": "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800"
+        },
 
-        {"name": "Mực nướng sa tế", "price": 220000, "category": "Món nướng"},
-        {"name": "Sườn nướng BBQ", "price": 280000, "category": "Món nướng"},
+        # MÓN NƯỚNG
+        {
+            "name": "Mực nướng sa tế",
+            "price": 220000,
+            "category": "Món nướng",
+            "image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?w=800"
+        },
+        {
+            "name": "Sườn nướng BBQ",
+            "price": 280000,
+            "category": "Món nướng",
+            "image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?w=800"
+        },
 
-        {"name": "Lẩu thái hải sản", "price": 450000, "category": "Lẩu"},
-        {"name": "Lẩu bò", "price": 380000, "category": "Lẩu"},
+        # LẨU
+        {
+            "name": "Lẩu thái hải sản",
+            "price": 450000,
+            "category": "Lẩu",
+            "image_url": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800"
+        },
+        {
+            "name": "Lẩu bò",
+            "price": 380000,
+            "category": "Lẩu",
+            "image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?w=800"
+        },
 
-        {"name": "Bánh flan", "price": 35000, "category": "Tráng miệng"},
-        {"name": "Trái cây tổng hợp", "price": 80000, "category": "Tráng miệng"},
+        # TRÁNG MIỆNG
+        {
+            "name": "Bánh flan",
+            "price": 35000,
+            "category": "Tráng miệng",
+            "image_url": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800"
+        },
+        {
+            "name": "Trái cây tổng hợp",
+            "price": 80000,
+            "category": "Tráng miệng",
+            "image_url": "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=800"
+        },
 
-        {"name": "Nước cam ép", "price": 45000, "category": "Đồ uống"},
-        {"name": "Trà đào", "price": 40000, "category": "Đồ uống"},
+        # ĐỒ UỐNG
+        {
+            "name": "Nước cam ép",
+            "price": 45000,
+            "category": "Đồ uống",
+            "image_url": "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800"
+        },
+        {
+            "name": "Trà đào",
+            "price": 40000,
+            "category": "Đồ uống",
+            "image_url": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800"
+        },
 
-        {"name": "Rượu vang đỏ", "price": 650000, "category": "Rượu"}
+        # RƯỢU
+        {
+            "name": "Rượu vang đỏ",
+            "price": 650000,
+            "category": "Rượu",
+            "image_url": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800"
+        }
     ]
 
     added_dishes = 0
@@ -123,13 +221,17 @@ def create_menu():
             dish = Dish(
                 name=item["name"],
                 price=item["price"],
-                image_url="",
+                image_url=item["image_url"],
                 category_id=category_dict[item["category"]].id,
                 active=True
             )
 
             db.session.add(dish)
             added_dishes += 1
+
+        else:
+            # Cập nhật hình ảnh cho món đã tồn tại
+            existing_dish.image_url = item["image_url"]
 
     db.session.commit()
 
@@ -211,7 +313,8 @@ def show_database():
         for dish in dishes:
             print(
                 f"{dish.name} | "
-                f"{dish.price:,.0f} VNĐ"
+                f"{dish.price:,.0f} VNĐ | "
+                f"{dish.image_url}"
             )
 
     print("\n========== DANH SÁCH CHỨC VỤ ==========")
@@ -234,19 +337,12 @@ def initialize_database():
         try:
             print("\n========== KHỞI TẠO DATABASE ==========")
 
-            # Tạo các bảng nếu chưa tồn tại
             db.create_all()
 
-            # Tạo dữ liệu bàn
             create_tables()
-
-            # Tạo danh mục và món ăn
             create_menu()
-
-            # Tạo dữ liệu chức vụ
             create_roles()
 
-            # Hiển thị dữ liệu
             show_database()
 
             print("\n========== KHỞI TẠO HOÀN TẤT ==========")
