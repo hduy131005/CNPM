@@ -1,4 +1,3 @@
-
 from restaurantapp import app, db
 from restaurantapp.models import (
     DiningTable,
