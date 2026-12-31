@@ -7,7 +7,6 @@ import hashlib
 def add_admin(name, username, password):
     password = hashlib.md5(password.encode("utf-8")).hexdigest()
     user = User(name=name, username=username, password=password, user_role=UserRole.ADMIN)
-
     db.session.add(user)
     db.session.commit()
 
@@ -16,28 +15,20 @@ def add_admin(name, username, password):
 
 def add_staff(name, username, password, phone, email, role_name):
     password = hashlib.md5(password.encode("utf-8")).hexdigest()
-
     role = Role.query.filter_by(name=role_name.upper(),active=True).first()
-
     if not role:
         raise ValueError("Chức vụ không tồn tại!")
-
     user = User(name=name, username=username, password=password, user_role=UserRole.USER)
-
     db.session.add(user)
     db.session.flush()
-
     staff = Staff(user_id=user.id, phone=phone, email=email, role_id=role.id)
-
     db.session.add(staff)
     db.session.commit()
 
     return user
 
-
 def add_kitchen_staff(name, username, password, phone, email):
     return add_staff( name, username, password, phone, email, "KITCHEN")
-
 
 def add_waiter(name, username, password, phone, email):
     return add_staff( name, username, password, phone, email, "WAITER")
@@ -55,9 +46,7 @@ def get_tables():
 def get_table_statistics():
     active_tables = DiningTable.query.filter_by(active=True)
     total_tables = active_tables.count()
-
     available_count = active_tables.filter(DiningTable.status == TableStatus.AVAILABLE).count()
-
     occupied_count = active_tables.filter(DiningTable.status == TableStatus.OCCUPIED).count()
 
     return {
@@ -95,8 +84,7 @@ def get_unbilled_orders_by_table(table_id):
         FoodOrder.status.in_([
             Status.READY,
             Status.SERVED
-        ])
-    ).all()
+        ])).all()
 
 def get_kitchen_new_orders():
     return FoodOrder.query.filter(
@@ -253,7 +241,6 @@ def get_dashboard_data(start_date=None, end_date=None, food_period="week"):
     today = date.today()
     start_date = start_date or today - timedelta(days=today.weekday())
     end_date = end_date or today
-
     today_revenue = get_today_revenue()
     yesterday_revenue = get_yesterday_revenue()
     daily_data = get_daily_revenue(start_date, end_date)

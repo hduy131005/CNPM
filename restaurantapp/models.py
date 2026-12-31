@@ -64,7 +64,6 @@ class DiningTable(BaseModel):
     name = Column(String(10), nullable=False, unique=True)
     floor = Column(Integer, default=1)
     status = Column(Enum(TableStatus), default=TableStatus.AVAILABLE)
-
     food_orders = relationship("FoodOrder", backref="dining_table", lazy=True)
     bills = relationship("Bill", backref="dining_table", lazy=True)
 
@@ -85,13 +84,8 @@ class FoodOrder(BaseModel):
     diningtable_id = Column(Integer, ForeignKey('dining_table.id'), nullable=False)
     status = Column(Enum(Status), default=Status.PENDING)
     order_time = Column(DateTime, default=datetime.now, nullable=False)
-
-    # Nhân viên được phân công phục vụ
     assigned_waiter_id = Column(Integer, ForeignKey('user.id'), nullable=True)
-
-    # Thời điểm nhân viên nhận phục vụ
     claimed_at = Column(DateTime, nullable=True)
-
     order_details = relationship("OrderDetail", backref="food_order", lazy=True)
     bill = relationship("Bill", back_populates="food_orders")
     bill_id = Column(Integer, ForeignKey('bill.id'), nullable=True)
@@ -103,7 +97,6 @@ class OrderDetail(BaseModel):
     quantity = Column(Integer, default=1, nullable=False)
     notes = Column(String(255), nullable=True)
     unit_price = Column(Float, nullable=False)
-
     dish = relationship("Dish", backref="order_details")
 
     @property
@@ -113,13 +106,10 @@ class OrderDetail(BaseModel):
 class Bill(BaseModel):
     staff_id = Column(Integer, ForeignKey('user.id'), nullable=False)
     diningtable_id = Column(Integer, ForeignKey('dining_table.id'), nullable=False)
-
     total = Column(Float, default=0, nullable=False)
     is_paid = Column(Boolean, default=False)
-
     created_at = Column(DateTime, default=datetime.now, nullable=False)
     paid_at = Column(DateTime, nullable=True)
-
     food_orders = relationship("FoodOrder", back_populates="bill", lazy=True)
     payment = relationship("Payment", backref="bill", uselist=False, lazy=True, cascade="all, delete-orphan")
 

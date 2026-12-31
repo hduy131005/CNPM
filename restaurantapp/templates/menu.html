@@ -3,222 +3,78 @@
 {% block title %}Menu{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/menu.css') }}">
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/order.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
 {% endblock %}
 
 {% block content %}
-
-<main class="page">
-
-    <nav class="categories"
-         id="categories"
-         aria-label="Danh mục">
-
-        <button type="button"
-                class="pill active"
-                data-category="all">
-            Tất cả
-        </button>
-
-        {% for category in categories %}
-        <button type="button"
-                class="pill"
-                data-category="{{ category.name }}">
-            {{ category.name }}
-        </button>
-        {% endfor %}
-
-    </nav>
-
-    <input
-        class="search"
-        id="search"
-        type="search"
-        placeholder="Tìm món..."
-        aria-label="Tìm món"
-    >
-
-    <div class="pager">
-
-        <button type="button"
-                class="arrow"
-                id="prevBtn"
-                aria-label="Trang trước">
-
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-                <path d="M15 5l-7 7 7 7"/>
-            </svg>
-
-        </button>
-
-        <button type="button"
-                class="arrow"
-                id="nextBtn"
-                aria-label="Trang sau">
-
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-                <path d="M9 5l7 7-7 7"/>
-            </svg>
-
-        </button>
-
-    </div>
-
-    <section class="menu"
-             id="menu"
-             aria-live="polite">
-
-        {% for dish in dishes %}
-
-        <article class="card"
-                 data-id="{{ dish.id }}"
-                 data-name="{{ dish.name|lower }}"
-                 data-price="{{ dish.price }}"
-                 data-image="{{ dish.image_url or '' }}"
-                 data-category="{% for category in categories %}{% if category.id == dish.category_id %}{{ category.name }}{% endif %}{% endfor %}"
-                 role="button"
-                 tabindex="0"
-                 aria-pressed="false">
-
-            <div class="thumb"></div>
-
-            <div class="info-box">
-
-                <p class="name" title="{{ dish.name }}">
-                    {{ dish.name }}
-                </p>
-
-                <p class="price">
-                    {{ "{:,.0f}".format(dish.price) }}đ
-                </p>
-
-            </div>
-
-        </article>
-
-        {% else %}
-
-        <p class="empty">
-            Chưa có món ăn nào.
-        </p>
-
-        {% endfor %}
-
-    </section>
-
-    <footer class="order-bar">
-
-        <div class="summary" id="summary"></div>
-
-        <button type="button"
-                class="order-btn"
-                id="orderBtn"
-                disabled>
-            Đặt đơn
-        </button>
-
-    </footer>
-
-    <section class="detail-view"
-             id="detailView"
-             hidden
-             aria-label="Chi tiết món ăn">
-
-        <button type="button"
-                class="back-btn"
-                id="backBtn"
-                aria-label="Quay lại menu"
-                title="Quay lại menu">
-
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-
-                <path d="M19 12H5"/>
-                <path d="M12 19L5 12L12 5"/>
-
-            </svg>
-
-        </button>
-
-
-        <div class="detail-container">
-
-            <div class="detail-image">
-
-                <img id="detailImage"
-                     src=""
-                     alt="Hình ảnh món ăn">
-
-            </div>
-
-            <div class="detail-content">
-
-                <div class="detail-info">
-
-                    <h1 id="detailName"></h1>
-
-                    <p class="detail-price"
-                       id="detailPrice">
-                    </p>
-
-                </div>
-
-                <div class="quantity-control">
-
-                    <button type="button"
-                            class="quantity-btn"
-                            id="decreaseBtn"
-                            aria-label="Giảm số lượng">
-                        −
-                    </button>
-
-                    <span id="quantityValue">1</span>
-
-                    <button type="button"
-                            class="quantity-btn"
-                            id="increaseBtn"
-                            aria-label="Tăng số lượng">
-                        +
-                    </button>
-
-                </div>
-
-                <textarea id="dishNote"
-                          class="dish-note"
-                          placeholder="Ghi chú món ăn"
-                          aria-label="Ghi chú món ăn"></textarea>
-
-                <button type="button"
-                        class="detail-order-btn"
-                        id="detailOrderBtn">
-                    Đặt món
-                </button>
-
-            </div>
-
+    <main class="page">
+        <nav class="categories" id="categories" aria-label="Danh mục">
+            <button type="button" class="pill active" data-category="all">Tất cả</button>
+            {% for category in categories %}
+                <button type="button" class="pill" data-category="{{ category.name }}">{{ category.name }}</button>
+            {% endfor %}
+        </nav>
+        <input class="search" id="search" type="search" placeholder="Tìm món..." aria-label="Tìm món">
+        <div class="pager">
+            <button type="button" class="arrow" id="prevBtn" aria-label="Trang trước">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 5l-7 7 7 7"/>
+                </svg>
+            </button>
+            <button type="button" class="arrow" id="nextBtn" aria-label="Trang sau">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
         </div>
+        <section class="menu" id="menu" aria-live="polite">
+            {% for dish in dishes %}
+                <article class="card" data-id="{{ dish.id }}" data-name="{{ dish.name|lower }}" data-price="{{ dish.price }}" data-image="{{ dish.image_url or '' }}" data-category="{% for category in categories %}{% if category.id == dish.category_id %}{{ category.name }}{% endif %}{% endfor %}" role="button" tabindex="0" aria-pressed="false">
+                    <div class="thumb"></div>
 
-    </section>
+                    <div class="info-box">
+                        <p class="name" title="{{ dish.name }}">{{ dish.name }}</p>
+                        <p class="price">{{ "{:,.0f}".format(dish.price) }}đ</p>
+                    </div>
+                </article>
+            {% else %}
+                <p class="empty">Chưa có món ăn nào.</p>
+            {% endfor %}
+        </section>
+        <footer class="order-bar">
+            <div class="summary" id="summary"></div>
+            <button type="button" class="order-btn" id="orderBtn" disabled>Đặt đơn</button>
+        </footer>
+        <section class="detail-view" id="detailView" hidden aria-label="Chi tiết món ăn">
+            <button type="button" class="back-btn" id="backBtn" aria-label="Quay lại menu" title="Quay lại menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5"/>
+                    <path d="M12 19L5 12L12 5"/>
+                </svg>
+            </button>
 
-</main>
+            <div class="detail-container">
+                <div class="detail-image">
+                    <img id="detailImage" src="" alt="Hình ảnh món ăn">
+                </div>
 
-<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+                <div class="detail-content">
+                    <div class="detail-info">
+                        <h1 id="detailName"></h1>
+                        <p class="detail-price" id="detailPrice"></p>
+                    </div>
+                    <div class="quantity-control">
+                        <button type="button" class="quantity-btn" id="decreaseBtn" aria-label="Giảm số lượng">−</button>
+                        <span id="quantityValue">1</span>
+                        <button type="button" class="quantity-btn" id="increaseBtn" aria-label="Tăng số lượng">+</button>
+                    </div>
+                    <textarea id="dishNote" class="dish-note" placeholder="Ghi chú món ăn" aria-label="Ghi chú món ăn"></textarea>
+                    <button type="button" class="detail-order-btn" id="detailOrderBtn">Đặt món</button>
+                </div>
+            </div>
+        </section>
+    </main>
 
+    <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
 {% endblock %}

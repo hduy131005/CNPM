@@ -3,242 +3,117 @@
 {% block title %}Quản lý đơn gọi món{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/kitchen_orders.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen_orders.css') }}">
 {% endblock %}
 
 {% block content %}
-
-<main class="orders-page">
-
-    <section class="orders-section">
-        <div class="order-tabs">
-
-            <div class="order-tabs-left">
-
-                <button type="button"
-                        class="order-tab active"
-                        data-tab="new">
-
-                    <span>Đơn mới</span>
-
-                    <span class="tab-count" id="newTabCount">
-                {{ new_orders|length }}
-            </span>
-
-                </button>
-
-                <button type="button"
-                        class="order-tab"
-                        data-tab="completed">
-
-                    <span>Đơn sẵn sàng phục vụ</span>
-
-                    <span class="tab-count" id="completedTabCount">
-                {{ completed_orders|length }}
-            </span>
-
-                </button>
-
-            </div>
-
-            <a href="{{ url_for('logout_my_user') }}" class="logout-btn">
-                <span class="logout-icon">↪</span>
-                Đăng xuất
-            </a>
-
-        </div>
-
-        <div class="order-table-header">
-
-            <div>Số bàn</div>
-            <div>Món ăn</div>
-            <div>Số lượng</div>
-            <div>Ghi chú</div>
-
-        </div>
-
-        <div class="order-list" id="newOrders">
-
-            {% for order in new_orders %}
-
-            <article class="order-card"
-                     data-order-id="{{ order.id }}">
-
-                <div class="order-table">
-
-                    <h3>{{ order.dining_table.name }}</h3>
-
-                    <span>
-                        {{ order.order_time.strftime('%H:%M') }}
-                    </span>
-
-                </div>
-
-                <div class="order-foods">
-
-                    {% for detail in order.order_details %}
-
-                    <div class="food-row">
-
-                        <span>
-                            {{ detail.dish.name }}
-                        </span>
-
-                        <span class="mobile-qty">
-                            {{ detail.quantity }}
-                        </span>
-
-                    </div>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-quantities">
-
-                    {% for detail in order.order_details %}
-
-                    <span>
-                        {{ detail.quantity }}
-                    </span>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-notes">
-
-                    {% for detail in order.order_details %}
-
-                    <span>
-                        {{ detail.notes if detail.notes else 'Không ghi chú' }}
-                    </span>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-actions">
-
-                    <button type="button"
-                            class="btn-print">
-                        In đơn
+    <main class="orders-page">
+        <section class="orders-section">
+            <div class="order-tabs">
+                <div class="order-tabs-left">
+                    <button type="button" class="order-tab active" data-tab="new">
+                        <span>Đơn mới</span>
+                        <span class="tab-count" id="newTabCount">{{ new_orders|length }}</span>
                     </button>
 
-                    <button type="button"
-                            class="btn-complete">
-                        Hoàn thành đơn
+                    <button type="button" class="order-tab" data-tab="completed">
+                        <span>Đơn sẵn sàng phục vụ</span>
+                        <span class="tab-count" id="completedTabCount">{{ completed_orders|length }}</span>
                     </button>
-
                 </div>
 
-            </article>
-
-            {% else %}
-
-            <div class="order-empty">
-
-                <h3>Chưa có đơn hàng mới</h3>
-
-                <p>Các đơn hàng đang chờ xử lý sẽ xuất hiện tại đây.</p>
-
+                <a href="{{ url_for('logout_my_user') }}" class="logout-btn">
+                    <span class="logout-icon">↪</span>
+                    Đăng xuất
+                </a>
             </div>
 
-            {% endfor %}
+            <div class="order-table-header">
+                <div>Số bàn</div>
+                <div>Món ăn</div>
+                <div>Số lượng</div>
+                <div>Ghi chú</div>
+            </div>
 
-        </div>
+            <div class="order-list" id="newOrders">
+                {% for order in new_orders %}
+                    <article class="order-card" data-order-id="{{ order.id }}">
+                        <div class="order-table">
+                            <h3>{{ order.dining_table.name }}</h3>
+                            <span>{{ order.order_time.strftime('%H:%M') }}</span>
+                        </div>
 
-        <div class="order-list hidden" id="completedOrders">
+                        <div class="order-foods">
+                            {% for detail in order.order_details %}
+                                <div class="food-row">
+                                    <span>{{ detail.dish.name }}</span>
+                                    <span class="mobile-qty">{{ detail.quantity }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
 
-            {% for order in completed_orders %}
+                        <div class="order-quantities">
+                            {% for detail in order.order_details %}
+                                <span>{{ detail.quantity }}</span>
+                            {% endfor %}
+                        </div>
 
-            <article class="order-card completed-card"
-                     data-order-id="{{ order.id }}">
+                        <div class="order-notes">
+                            {% for detail in order.order_details %}
+                                <span>{{ detail.notes if detail.notes else 'Không ghi chú' }}</span>
+                            {% endfor %}
+                        </div>
 
-                <div class="order-table">
-
-                    <h3>{{ order.dining_table.name }}</h3>
-
-                    <span>
-                        {{ order.order_time.strftime('%H:%M') }}
-                    </span>
-
-                </div>
-
-                <div class="order-foods">
-
-                    {% for detail in order.order_details %}
-
-                    <div class="food-row">
-
-                        <span>
-                            {{ detail.dish.name }}
-                        </span>
-
-                        <span class="mobile-qty">
-                            {{ detail.quantity }}
-                        </span>
-
+                        <div class="order-actions">
+                            <button type="button" class="btn-print">In đơn</button>
+                            <button type="button" class="btn-complete">Hoàn thành đơn</button>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="order-empty">
+                        <h3>Chưa có đơn hàng mới</h3>
+                        <p>Các đơn hàng đang chờ xử lý sẽ xuất hiện tại đây.</p>
                     </div>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-quantities">
-
-                    {% for detail in order.order_details %}
-
-                    <span>
-                        {{ detail.quantity }}
-                    </span>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-notes">
-
-                    {% for detail in order.order_details %}
-
-                    <span>
-                        {{ detail.notes if detail.notes else 'Không ghi chú' }}
-                    </span>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="order-actions">
-
-                    <span class="completed-label">
-                        ✓ Đã hoàn tất
-                    </span>
-
-                </div>
-
-            </article>
-
-            {% else %}
-
-            <div class="order-empty">
-
-                <h3>Chưa có đơn hàng sẳn sàng</h3>
-
-                <p>Các đơn hàng sẳn sàng sẽ xuất hiện tại đây.</p>
-
+                {% endfor %}
             </div>
-
-            {% endfor %}
-
-        </div>
-
-    </section>
-
-</main>
-
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script src="{{ url_for('static', filename='js/kitchen_orders.js') }}"></script>>
-
+            <div class="order-list hidden" id="completedOrders">
+                {% for order in completed_orders %}
+                    <article class="order-card completed-card" data-order-id="{{ order.id }}">
+                        <div class="order-table">
+                            <h3>{{ order.dining_table.name }}</h3>
+                            <span>{{ order.order_time.strftime('%H:%M') }}</span>
+                        </div>
+                        <div class="order-foods">
+                            {% for detail in order.order_details %}
+                                <div class="food-row">
+                                    <span>{{ detail.dish.name }}</span>
+                                    <span class="mobile-qty">{{ detail.quantity }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="order-quantities">
+                            {% for detail in order.order_details %}
+                                <span>{{ detail.quantity }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="order-notes">
+                            {% for detail in order.order_details %}
+                                <span>{{ detail.notes if detail.notes else 'Không ghi chú' }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="order-actions">
+                            <span class="completed-label">✓ Đã hoàn tất</span>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="order-empty">
+                        <h3>Chưa có đơn hàng sẳn sàng</h3>
+                        <p>Các đơn hàng sẳn sàng sẽ xuất hiện tại đây.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/kitchen_orders.js') }}"></script>
 {% endblock %}

@@ -1,157 +1,108 @@
 {% extends 'layout/base.html' %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/table_list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table_list.css') }}">
 {% endblock %}
 
 {% block content %}
-<main class="table-list">
-    <section class="table-content">
+    <main class="table-list">
+        <section class="table-content">
 
-        <div class="table-toolbar">
-            <div class="filter-search">
-                <span>⌕</span>
-                <input type="text" id="tableSearch" placeholder="Tìm kiếm bàn...">
+            <div class="table-toolbar">
+                <div class="filter-search">
+                    <span>⌕</span>
+                    <input type="text" id="tableSearch" placeholder="Tìm kiếm bàn...">
+                </div>
+                <div class="toolbar-right">
+                    <select id="floorFilter" class="floor-filter">
+                        <option value="all">Tất cả tầng</option>
+                        {% for floor in floors %}
+                            <option value="{{ floor }}">
+                                Tầng {{ floor }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        
+            <div class="status-filter">
+                <div class="status-filter-left">
+                    <button class="filter-btn active" data-filter="all">
+                        Tất cả bàn
+                        <span id="allFilterCount">{{ total_tables }}</span>
+                    </button>
+                    <button class="filter-btn" data-filter="available">
+                        Còn trống
+                        <span>{{ available_count }}</span>
+                    </button>
+                    <button class="filter-btn" data-filter="occupied">
+                        Đang sử dụng
+                        <span>{{ occupied_count }}</span>
+                    </button>
+                </div>
+                <a href="{{ url_for('logout_my_user') }}" class="logout-btn">
+                    <span class="logout-icon">↪</span>
+                    Đăng xuất
+                </a>
             </div>
 
-            <div class="toolbar-right">
-                <select id="floorFilter" class="floor-filter">
-                    <option value="all">Tất cả tầng</option>
-
-                    {% for floor in floors %}
-                    <option value="{{ floor }}">
-                        Tầng {{ floor }}
-                    </option>
-                    {% endfor %}
-                </select>
+            <div class="table-grid" id="tableGrid">
+                {% for table in tables %}
+                    {% set status = table.status.name|lower %}
+                    <article class="table-card" data-table-id="{{ table.id }}" data-status="{{ status }}" data-floor="{{ table.floor }}" data-name="{{ table.name|lower }}">
+                        <div class="table-card-top">
+                            <span class="table-number">
+                                {{ table.name|upper }}
+                            </span>
+                            <span class="status-badge {{ status }}">
+                                {% if status == 'available' %}
+                                    Còn trống
+                                {% elif status == 'occupied' %}
+                                    Đang sử dụng
+                                {% else %}
+                                    {{ status|capitalize }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="table-illustration {{ status }}-color">
+                            <div class="table-circle">
+                                {{ table.name[-2:] }}
+                            </div>
+                        </div>
+                        <div class="table-card-info">
+                            <h3>{{ table.name }}</h3>
+                            <p>Tầng {{ table.floor }}</p>
+                        </div>
+                        <div class="table-actions">
+                            {% if status == 'available' %}
+                                <button class="action-btn select-btn" type="button" data-action="select" data-table-id="{{ table.id }}">
+                                    Chọn bàn
+                                </button>
+                            {% elif status == 'occupied' %}
+                                <button class="action-btn add-items-btn" type="button" data-action="add-items" data-table-id="{{ table.id }}">
+                                    Gọi thêm món
+                                </button>
+                                <button class="action-btn payment-btn" type="button" data-action="payment" data-table-id="{{ table.id }}">
+                                    Thanh toán
+                                </button>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="empty-message">
+                        Hiện chưa có bàn nào.
+                    </p>
+                {% endfor %}
             </div>
-        </div>
 
-        <div class="status-filter">
-
-            <div class="status-filter-left">
-                <button class="filter-btn active" data-filter="all">
-                    Tất cả bàn
-                    <span id="allFilterCount">{{ total_tables }}</span>
-                </button>
-
-                <button class="filter-btn" data-filter="available">
-                    Còn trống
-                    <span>{{ available_count }}</span>
-                </button>
-
-                <button class="filter-btn" data-filter="occupied">
-                    Đang sử dụng
-                    <span>{{ occupied_count }}</span>
-                </button>
+            <div class="empty-state" id="emptyState">
+                <h3>Không tìm thấy bàn</h3>
+                <p>Vui lòng thay đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
             </div>
+        </section>
+    </main>
 
-            <a href="{{ url_for('logout_my_user') }}" class="logout-btn">
-                <span class="logout-icon">↪</span>
-                Đăng xuất
-            </a>
-
-        </div>
-
-        <div class="table-grid" id="tableGrid">
-
-            {% for table in tables %}
-            {% set status = table.status.name|lower %}
-
-            <article
-                    class="table-card"
-                    data-table-id="{{ table.id }}"
-                    data-status="{{ status }}"
-                    data-floor="{{ table.floor }}"
-                    data-name="{{ table.name|lower }}"
-            >
-
-                <div class="table-card-top">
-                    <span class="table-number">
-                        {{ table.name|upper }}
-                    </span>
-
-                    <span class="status-badge {{ status }}">
-                        {% if status == 'available' %}
-                            Còn trống
-                        {% elif status == 'occupied' %}
-                            Đang sử dụng
-                        {% else %}
-                            {{ status|capitalize }}
-                        {% endif %}
-                    </span>
-                </div>
-
-                <div class="table-illustration {{ status }}-color">
-                    <div class="table-circle">
-                        {{ table.name[-2:] }}
-                    </div>
-                </div>
-
-                <div class="table-card-info">
-                    <h3>{{ table.name }}</h3>
-                    <p>Tầng {{ table.floor }}</p>
-                </div>
-
-                <div class="table-actions">
-
-                    {% if status == 'available' %}
-
-                    <button
-                            class="action-btn select-btn"
-                            type="button"
-                            data-action="select"
-                            data-table-id="{{ table.id }}"
-                    >
-                        Chọn bàn
-                    </button>
-
-                    {% elif status == 'occupied' %}
-
-                    <button
-                            class="action-btn add-items-btn"
-                            type="button"
-                            data-action="add-items"
-                            data-table-id="{{ table.id }}"
-                    >
-                        Gọi thêm món
-                    </button>
-
-                    <button
-                            class="action-btn payment-btn"
-                            type="button"
-                            data-action="payment"
-                            data-table-id="{{ table.id }}"
-                    >
-                        Thanh toán
-                    </button>
-
-                    {% endif %}
-
-                </div>
-
-            </article>
-
-            {% else %}
-
-            <p class="empty-message">
-                Hiện chưa có bàn nào.
-            </p>
-
-            {% endfor %}
-
-        </div>
-
-        <div class="empty-state" id="emptyState">
-            <h3>Không tìm thấy bàn</h3>
-            <p>Vui lòng thay đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
-        </div>
-
-    </section>
-</main>
-
-<script src="{{ url_for('static', filename='js/table_list.js') }}"></script>
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script src="{{ url_for('static', filename='js/waiter_notifications.js') }}"></script>
-
+    <script src="{{ url_for('static', filename='js/table_list.js') }}"></script>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/waiter_notifications.js') }}"></script>
 {% endblock %}

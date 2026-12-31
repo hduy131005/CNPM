@@ -81,13 +81,8 @@ class MyStatView(BaseView):
     @login_required
     @role_required("ADMIN")
     def index(self):
-        try:
-            start_date = datetime.strptime(request.args.get("start_date"), "%Y-%m-%d").date() if request.args.get("start_date") else None
-            end_date = datetime.strptime(request.args.get("end_date"), "%Y-%m-%d").date() if request.args.get("end_date") else None
-        except ValueError:
-            start_date = None
-            end_date = None
-
+        start_date = datetime.strptime(request.args.get("start_date"), "%Y-%m-%d").date() if request.args.get("start_date") else None
+        end_date = datetime.strptime(request.args.get("end_date"), "%Y-%m-%d").date() if request.args.get("end_date") else None
         food_period = request.args.get("food_period", "week")
         data = get_dashboard_data(start_date, end_date, food_period)
 
